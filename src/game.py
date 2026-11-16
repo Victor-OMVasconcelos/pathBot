@@ -9,7 +9,7 @@ class Game:
         self.window_height = 500
         self.window_width = 500
         self.margin = 50
-
+        self.block = self.get_block_size()
         pygame.init()
 
         self.screen = pygame.display.set_mode((self.window_width, self.window_height))
@@ -17,16 +17,15 @@ class Game:
         self.running = True
         pygame.display.set_caption("Game Window")
 
-        self.maze = Maze()
-        self.block = self.maze.get_block_size(self.window_width, self.window_height,self.margin)
+        self.maze = Maze(self.window_width, self.window_height, self.screen, self.block, self.margin)
         self.robot = Robot(self.screen, self.block, self.margin)
 
     def start(self):
         while self.running:
             # Each frame redraws the background, gets robot position, redraws grid and then redraws robot
             self.screen.fill(self.black)
+            self.maze.draw_grid()
             self.handle_events()
-            self.maze.draw_grid(self.window_width, self.window_height, self.screen, self.block, self.margin)
             self.robot.draw()
             pygame.display.flip()
             self.clock.tick(60)
@@ -48,3 +47,9 @@ class Game:
                     self.robot.move(left=True)
                 if event.key == pygame.K_RIGHT:
                     self.robot.move(right=True)
+
+    def get_block_size(self):
+        # Gets the maze block size, 1/10 of the window (excluding margins)
+        block_height = (self.window_height - (self.margin * 2)) // 10
+        block_width = (self.window_width - (self.margin * 2)) // 10
+        return block_width,block_height

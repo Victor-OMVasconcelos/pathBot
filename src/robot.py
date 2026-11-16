@@ -22,9 +22,9 @@ class Robot:
         self.robot_rect = self.robot.get_rect()
 
         # Gets the initial center positions
-        block_width, block_height = block
-        self.initial_center_x = self.margin + (block_width // 2)
-        self.initial_center_y = self.margin + (block_height // 2)
+        self.block_width, self.block_height = block
+        self.initial_center_x = self.margin + (self.block_width // 2)
+        self.initial_center_y = self.margin + (self.block_height // 2)
 
         # 10 is an arbitrary number to make the robots height more centered
         self.initial_pos = (self.initial_center_x, self.initial_center_y)
