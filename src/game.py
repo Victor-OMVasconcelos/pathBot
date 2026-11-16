@@ -19,15 +19,15 @@ class Game:
         pygame.display.set_caption("Game Window")
 
         self.maze = Maze()
-        self.robot = Robot()
+        self.block = self.maze.get_block_size(self.window_width, self.window_height,self.margin)
+        self.robot = Robot(self.screen, self.block, self.margin)
 
     def start(self):
         while self.running:
-            self.handle_events()
             self.screen.fill(self.black)
-            block = self.maze.get_block_size(self.window_width, self.window_height,self.margin)
-            self.maze.draw_grid(self.window_width, self.window_height, self.screen, block, self.margin)
-            self.robot.draw(self.screen, block, self.margin)
+            self.handle_events()
+            self.maze.draw_grid(self.window_width, self.window_height, self.screen, self.block, self.margin)
+            self.robot.draw()
             pygame.display.flip()
             self.clock.tick(60)
 
@@ -38,3 +38,13 @@ class Game:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.stop()
+            
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_UP:
+                    self.robot.move(up=True)
+                if event.key == pygame.K_DOWN:
+                    self.robot.move(down=True)
+                if event.key == pygame.K_LEFT:
+                    self.robot.move(left=True)
+                if event.key == pygame.K_RIGHT:
+                    self.robot.move(right=True)
