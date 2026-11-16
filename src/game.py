@@ -5,7 +5,6 @@ from robot import Robot
 
 class Game:
     def __init__(self):
-
         self.black = (0, 0, 0)
         self.window_height = 500
         self.window_width = 500
@@ -24,6 +23,7 @@ class Game:
 
     def start(self):
         while self.running:
+            # Each frame redraws the background, gets robot position, redraws grid and then redraws robot
             self.screen.fill(self.black)
             self.handle_events()
             self.maze.draw_grid(self.window_width, self.window_height, self.screen, self.block, self.margin)
@@ -38,7 +38,7 @@ class Game:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.stop()
-            
+            # Gets user input for movement. Each press only registers a single input.
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_UP:
                     self.robot.move(up=True)
