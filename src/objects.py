@@ -19,8 +19,11 @@ class Objects:
     def draw_obstacles(self, margin, screen, block, obstacles):
         # Example: (2,2)
         block_width, block_height = block
+        objects = []
 
         for x,y in obstacles:
             start_x = (block_width * (x - 1)) + margin
             start_y = (block_height * (y - 1)) + margin
-            pygame.draw.rect(screen, self.red, pygame.Rect(start_x,start_y, block_width, block_height))
+            obj_rect = pygame.draw.rect(screen, self.red, pygame.Rect(start_x,start_y, block_width, block_height))
+            objects.append(obj_rect)
+        return objects

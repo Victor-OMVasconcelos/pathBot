@@ -1,10 +1,8 @@
 import pygame
 
 class Robot:
-    def __init__(self, screen, block, margin):
-        self.screen = screen
+    def __init__(self):
         self.position = (0, 0)
-        self.margin = margin
         self.speed = 40
 
         # Gets the sprite in the sprite sheet
@@ -18,30 +16,49 @@ class Robot:
             self.robot, 
             (self.robot.get_width() * 2, self.robot.get_height() * 2)
         )
+        self.robot_rect = self.robot.get_rect(
 
-        self.robot_rect = self.robot.get_rect()
+        )
+        self.initial_pos = (0,0)
+        self.robot_rect.center = self.initial_pos 
 
-        # Gets the initial center positions
-        self.block_width, self.block_height = block
-        self.initial_center_x = self.margin + (self.block_width // 2)
-        self.initial_center_y = self.margin + (self.block_height // 2)
-
-        # 10 is an arbitrary number to make the robots height more centered
-        self.initial_pos = (self.initial_center_x, self.initial_center_y)
-        
-        self.robot_rect.center = self.initial_pos
+    def draw(self, screen):
         screen.blit(self.robot, self.robot_rect)
 
-    def draw(self):
-        self.screen.blit(self.robot, self.robot_rect)
-
-    def move(self, up=False, down=False, left=False, right=False):
+    def move(self, screen, obstacle, up=False, down=False, left=False, right=False):
         # Alters current position based on input
-        if up and self.robot_rect.center[1] > self.initial_center_y:
+
+        if up and self.robot_rect.center[1] > self.initial_pos[1]:
             self.robot_rect.y -= self.speed
-        if down and self.robot_rect.center[1] < (self.screen.get_height() - self.initial_center_y):
+            if self.check_colissions(obstacle):
+                self.robot_rect.y += self.speed
+        if down and self.robot_rect.center[1] < (screen.get_height() - self.initial_pos[1]):
             self.robot_rect.y += self.speed
-        if left and self.robot_rect.center[0] > self.initial_center_x:
+            if self.check_colissions(obstacle):
+                self.robot_rect.y -= self.speed
+        if left and self.robot_rect.center[0] > self.initial_pos[0]:
             self.robot_rect.x -= self.speed
-        if right and self.robot_rect.center[0] < self.screen.get_width() - self.initial_center_x:
+            if self.check_colissions(obstacle):
+                self.robot_rect.x += self.speed
+        if right and self.robot_rect.center[0] < (screen.get_width() - self.initial_pos[0]):
             self.robot_rect.x += self.speed
+            if self.check_colissions(obstacle):
+                self.robot_rect.x -= self.speed
+        
+
+    def get_initial_positions(self,block,margin):
+        # Gets the initial center positions
+        block_width, block_height = block
+        initial_center_x = margin + (block_width // 2)
+        initial_center_y = margin + (block_height // 2)
+
+        # 10 is an arbitrary number to make the robots height more centered
+        return (initial_center_x, initial_center_y)
+    
+    def check_colissions(self, obstacle):
+        for obst in obstacle:
+            if self.robot_rect.colliderect(obst):
+                return True
+        
+        return False
+        
