@@ -48,3 +48,26 @@ class Energy:
                 eng_rect = pygame.draw.rect(screen, self.color_large, pygame.Rect(start_x,start_y, block_width, block_height))
                 energy.append((eng_rect, z))
         return energy
+    
+    def remove_energy(self,energy_pos,visited_energy,margin,block):
+        block_width, block_height = block
+        corrected_visited_energy = []
+        remaining_energy = []
+        print(F"energy pos: {energy_pos}")
+        print(f"VISITED: {visited_energy}")
+        for rect in visited_energy:
+            x,y = rect.topleft
+
+            x_cord = ((x - margin) // block_width) + 1
+            y_cord = ((y - margin) // block_height) + 1
+
+            corrected_visited_energy.append((x_cord,y_cord))
+
+        for pos in energy_pos:
+            if pos[0] not in corrected_visited_energy[0] and pos[1] not in corrected_visited_energy[1]:
+                remaining_energy.append(pos)
+        print(f"Corrected energy: {corrected_visited_energy}")
+        print(f"REMAINING: {remaining_energy}")
+        return remaining_energy
+
+

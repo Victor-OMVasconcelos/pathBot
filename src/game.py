@@ -79,6 +79,12 @@ class Game:
             self.handle_events()
             self.energy.quantity += self.robot.energy_gained
             self.robot.energy_gained = 0
+            self.energy_pos = self.energy.remove_energy(
+                self.energy_pos,
+                self.robot.visited_energy,
+                self.margin,
+                self.block
+            )
             self.energy_text = self.font.render(f"Energy: {self.energy.quantity}", True, (255, 255, 255))
             self.screen.blit(self.energy_text, (10, 10))
             self.robot.draw(self.screen)
