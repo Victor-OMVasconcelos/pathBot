@@ -4,7 +4,7 @@ class Robot:
     def __init__(self):
         self.position = (0, 0)
         self.speed = 40
-
+        self.energy_gained = 0
         # Gets the sprite in the sprite sheet
         self.robot_sheet = pygame.image.load("assets/goblin_walk.png").convert_alpha()
         self.robot = self.robot_sheet.subsurface(pygame.Rect(0, 0, 32, 24))
@@ -25,25 +25,36 @@ class Robot:
     def draw(self, screen):
         screen.blit(self.robot, self.robot_rect)
 
-    def move(self, screen, obstacle, up=False, down=False, left=False, right=False):
+    def move(self, screen, obstacle, energy, up=False, down=False, left=False, right=False):
         # Alters current position based on input
-
+        self.energy_gained = 0
         if up and self.robot_rect.center[1] > self.initial_pos[1]:
             self.robot_rect.y -= self.speed
-            if self.check_colissions(obstacle):
+            self.energy_gained -= 1
+            if self.check_colissions(obstacle, energy):
                 self.robot_rect.y += self.speed
+                self.energy_gained += 1
+
         if down and self.robot_rect.center[1] < (screen.get_height() - self.initial_pos[1]):
             self.robot_rect.y += self.speed
-            if self.check_colissions(obstacle):
+            self.energy_gained -= 1
+            if self.check_colissions(obstacle, energy):
                 self.robot_rect.y -= self.speed
+                self.energy_gained += 1
+
         if left and self.robot_rect.center[0] > self.initial_pos[0]:
             self.robot_rect.x -= self.speed
-            if self.check_colissions(obstacle):
+            self.energy_gained -= 1
+            if self.check_colissions(obstacle, energy):
                 self.robot_rect.x += self.speed
+                self.energy_gained += 1
+
         if right and self.robot_rect.center[0] < (screen.get_width() - self.initial_pos[0]):
             self.robot_rect.x += self.speed
-            if self.check_colissions(obstacle):
+            self.energy_gained -= 1
+            if self.check_colissions(obstacle, energy):
                 self.robot_rect.x -= self.speed
+                self.energy_gained += 1
         
 
     def get_initial_positions(self,block,margin):
@@ -55,10 +66,14 @@ class Robot:
         # 10 is an arbitrary number to make the robots height more centered
         return (initial_center_x, initial_center_y)
     
-    def check_colissions(self, obstacle):
+    def check_colissions(self, obstacle, energy):
         for obst in obstacle:
             if self.robot_rect.colliderect(obst):
                 return True
         
+        for eng in energy:
+            if self.robot_rect.colliderect(eng[0]):
+                self.energy_gained += eng[1] + 1 # +1 to return the cost of moving
+
         return False
         

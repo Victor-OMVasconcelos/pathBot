@@ -3,6 +3,7 @@ import pygame
 from maze import Maze
 from robot import Robot 
 from objects import Objects
+from energy import Energy
 
 class Game:
     def __init__(self):
@@ -14,6 +15,7 @@ class Game:
         pygame.init()
 
         self.screen = pygame.display.set_mode((self.window_width, self.window_height))
+        self.font = pygame.font.Font(None, 36)
         self.clock = pygame.time.Clock()
         self.running = True
         pygame.display.set_caption("Game Window")
@@ -21,6 +23,7 @@ class Game:
         self.maze = Maze()
         self.robot = Robot()
         self.objects = Objects()
+        self.energy = Energy()
 
         self.screen.fill(self.black)
         self.maze.draw_grid(
@@ -35,12 +38,20 @@ class Game:
         self.robot.draw(self.screen)
 
         self.obstacles = self.objects.obstacle_generator()
+        self.energy_pos = self.energy.energy_generator(self.obstacles)
         self.obstacle_rect = self.objects.draw_obstacles(
             self.margin,
             self.screen,
             self.block,
             self.obstacles
         )
+        self.energy_rect = self.energy.draw_energy(
+            self.margin,
+            self.screen,
+            self.block,
+            self.energy_pos
+        )
+
 
     def start(self):
         while self.running:
@@ -59,7 +70,17 @@ class Game:
                 self.block,
                 self.obstacles
             )
+            self.energy_rect = self.energy.draw_energy(
+                self.margin,
+                self.screen,
+                self.block,
+                self.energy_pos
+            )
             self.handle_events()
+            self.energy.quantity += self.robot.energy_gained
+            self.robot.energy_gained = 0
+            self.energy_text = self.font.render(f"Energy: {self.energy.quantity}", True, (255, 255, 255))
+            self.screen.blit(self.energy_text, (10, 10))
             self.robot.draw(self.screen)
             pygame.display.flip()
             self.clock.tick(60)
@@ -77,24 +98,28 @@ class Game:
                     self.robot.move(
                         self.screen,
                         self.obstacle_rect,
+                        self.energy_rect,
                         up=True
                     )
                 if event.key == pygame.K_DOWN:
                     self.robot.move(
                         self.screen,
                         self.obstacle_rect,
+                        self.energy_rect,
                         down=True
                     )
                 if event.key == pygame.K_LEFT:
                     self.robot.move(
                         self.screen,
                         self.obstacle_rect,
+                        self.energy_rect,
                         left=True
                     )
                 if event.key == pygame.K_RIGHT:
                     self.robot.move(
                         self.screen,
                         self.obstacle_rect,
+                        self.energy_rect,
                         right=True
                     )
 
