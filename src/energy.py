@@ -63,11 +63,11 @@ class Energy:
 
             corrected_visited_energy.append((x_cord,y_cord))
 
-        for pos in energy_pos:
-            if pos[0] not in corrected_visited_energy[0] and pos[1] not in corrected_visited_energy[1]:
-                remaining_energy.append(pos)
-        print(f"Corrected energy: {corrected_visited_energy}")
-        print(f"REMAINING: {remaining_energy}")
+        for x,y,z in energy_pos:
+
+            if (x,y) not in corrected_visited_energy:
+                remaining_energy.append((x,y,z))
+
         return remaining_energy
 
 
