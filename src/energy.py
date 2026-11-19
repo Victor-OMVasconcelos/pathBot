@@ -53,8 +53,7 @@ class Energy:
         block_width, block_height = block
         corrected_visited_energy = []
         remaining_energy = []
-        print(F"energy pos: {energy_pos}")
-        print(f"VISITED: {visited_energy}")
+
         for rect in visited_energy:
             x,y = rect.topleft
 

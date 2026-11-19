@@ -18,6 +18,7 @@ class Game:
         self.font = pygame.font.Font(None, 36)
         self.clock = pygame.time.Clock()
         self.running = True
+        
         pygame.display.set_caption("Game Window")
 
         self.maze = Maze()
