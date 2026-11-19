@@ -11,13 +11,15 @@ class Game:
         self.window_height = 500
         self.window_width = 500
         self.margin = 50
+        self.menu = True
+        self.running = False
+        self.game_over = False
         self.block = self.get_block_size()
         pygame.init()
 
         self.screen = pygame.display.set_mode((self.window_width, self.window_height))
         self.font = pygame.font.Font(None, 36)
         self.clock = pygame.time.Clock()
-        self.running = True
         
         pygame.display.set_caption("Game Window")
 
@@ -89,6 +91,10 @@ class Game:
             self.energy_text = self.font.render(f"Energy: {self.energy.quantity}", True, (255, 255, 255))
             self.screen.blit(self.energy_text, (10, 10))
             self.robot.draw(self.screen)
+            if self.energy.quantity == 0:
+                self.running = False
+                self.game_over = True
+                
             pygame.display.flip()
             self.clock.tick(60)
 
