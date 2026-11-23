@@ -12,9 +12,9 @@ class Game:
         self.window_height = 500
         self.window_width = 500
         self.margin = 50
-        self.menu = True
+        self.menu = False
         self.running = False
-        self.game_over = False
+        self.game_over = True
         self.block = self.get_block_size()
         pygame.init()
 
@@ -60,87 +60,124 @@ class Game:
 
 
     def start(self):
-        while self.menu:
+        while self.menu or self.game_over or self.running:
             mouse_pos = pygame.mouse.get_pos()
             self.handle_events()
+            if self.menu:
+                self.screen.fill(self.blue)
 
-            self.screen.fill(self.blue)
+                # Title
+                menu_title = self.title_font.render(f"Pathbot", True, (6, 64, 43))
+                title_rect = menu_title.get_rect()
+                title_rect.center = (self.window_width // 2, self.window_height // 4)
+                self.screen.blit(menu_title, title_rect)
 
-            # Title
-            menu_title = self.title_font.render(f"Pathbot", True, (6, 64, 43))
-            title_rect = menu_title.get_rect()
-            title_rect.center = (self.window_width // 2, self.window_height // 4)
-            self.screen.blit(menu_title, title_rect)
+                # Start button
+                menu_start = self.font.render(f"Start", True, (120, 120, 120))
+                start_rect = menu_start.get_rect()
+                start_rect.center = (self.window_width // 2, self.window_height // 2)
 
-            # Start button
-            menu_start = self.font.render(f"Start", True, (120, 120, 120))
-            start_rect = menu_start.get_rect()
-            start_rect.center = (self.window_width // 2, self.window_height // 2)
+                menu_start_hover = self.hover_font.render(f"Start", True, (255, 255, 255))
+                self.start_hover_rect = menu_start_hover.get_rect()
+                self.start_hover_rect.center = (self.window_width // 2, self.window_height // 2)
 
-            menu_start_hover = self.hover_font.render(f"Start", True, (255, 255, 255))
-            self.start_hover_rect = menu_start_hover.get_rect()
-            self.start_hover_rect.center = (self.window_width // 2, self.window_height // 2)
+                if start_rect.collidepoint(mouse_pos):
+                    self.screen.blit(menu_start_hover, self.start_hover_rect)
+                else:
+                    self.screen.blit(menu_start, start_rect)
 
-            if start_rect.collidepoint(mouse_pos):
-                self.screen.blit(menu_start_hover, self.start_hover_rect)
-            else:
-                self.screen.blit(menu_start, start_rect)
+                # Quit button
+                menu_quit = self.font.render(f"Quit", True, (120, 120, 120))
+                quit_rect = menu_quit.get_rect()
+                quit_rect.center = (self.window_width // 2, self.window_height // 1.5)
 
-            # Quit button
-            menu_quit = self.font.render(f"Quit", True, (120, 120, 120))
-            quit_rect = menu_quit.get_rect()
-            quit_rect.center = (self.window_width // 2, self.window_height // 1.5)
+                menu_quit_hover = self.hover_font.render(f"Quit", True, (255, 255, 255))
+                self.quit_hover_rect = menu_quit_hover.get_rect()
+                self.quit_hover_rect.center = (self.window_width // 2, self.window_height // 1.5)
 
-            menu_quit_hover = self.hover_font.render(f"Quit", True, (255, 255, 255))
-            self.quit_hover_rect = menu_quit_hover.get_rect()
-            self.quit_hover_rect.center = (self.window_width // 2, self.window_height // 1.5)
+                if quit_rect.collidepoint(mouse_pos):
+                    self.screen.blit(menu_quit_hover, self.quit_hover_rect)
+                else:
+                    self.screen.blit(menu_quit, quit_rect)
 
-            if quit_rect.collidepoint(mouse_pos):
-                self.screen.blit(menu_quit_hover, self.quit_hover_rect)
-            else:
-                self.screen.blit(menu_quit, quit_rect)
+            if self.game_over:
+                mouse_pos = pygame.mouse.get_pos()
+                self.handle_events()
 
-            pygame.display.flip()
-            self.clock.tick(60)
+                self.screen.fill(self.blue)
 
-        while self.running:
-            # Each frame redraws the background, gets robot position, redraws grid and then redraws robot
-            self.screen.fill(self.black)
-            self.maze.draw_grid(
-                self.block,
-                self.margin,
-                self.window_width,
-                self.window_height,
-                self.screen
-            )
-            self.obstacle_rect = self.objects.draw_obstacles(
-                self.margin,
-                self.screen,
-                self.block,
-                self.obstacles
-            )
-            self.energy_rect = self.energy.draw_energy(
-                self.margin,
-                self.screen,
-                self.block,
-                self.energy_pos
-            )
-            self.handle_events()
-            self.energy.quantity += self.robot.energy_gained
-            self.robot.energy_gained = 0
-            self.energy_pos = self.energy.remove_energy(
-                self.energy_pos,
-                self.robot.visited_energy,
-                self.margin,
-                self.block
-            )
-            self.energy_text = self.font.render(f"Energy: {self.energy.quantity}", True, (255, 255, 255))
-            self.screen.blit(self.energy_text, (10, 10))
-            self.robot.draw(self.screen)
-            if self.energy.quantity == 0:
-                self.running = False
-                self.game_over = True
-                
+                # Game over
+                over_title = self.title_font.render(f"Game over", True, (255, 0, 0))
+                title_rect = over_title.get_rect()
+                title_rect.center = (self.window_width // 2, self.window_height // 4)
+                self.screen.blit(over_title, title_rect)
+
+                # Replay button
+                replay = self.font.render(f"Replay", True, (120, 120, 120))
+                replay_rect = replay.get_rect()
+                replay_rect.center = (self.window_width // 2, self.window_height // 2)
+
+                replay_hover = self.hover_font.render(f"Replay", True, (255, 255, 255))
+                self.replay_hover_rect = replay_hover.get_rect()
+                self.replay_hover_rect.center = (self.window_width // 2, self.window_height // 2)
+
+                if replay_rect.collidepoint(mouse_pos):
+                    self.screen.blit(replay_hover, self.replay_hover_rect)
+                else:
+                    self.screen.blit(replay, replay_rect)
+
+                # Return to menu button
+                return_menu = self.font.render(f"Return to main menu", True, (120, 120, 120))
+                return_rect = return_menu.get_rect()
+                return_rect.center = (self.window_width // 2, self.window_height // 1.5)
+
+                return_menu_hover = self.hover_font.render(f"Return to main menu", True, (255, 255, 255))
+                self.return_hover_rect = return_menu_hover.get_rect()
+                self.return_hover_rect.center = (self.window_width // 2, self.window_height // 1.5)
+
+                if return_rect.collidepoint(mouse_pos):
+                    self.screen.blit(return_menu_hover, self.return_hover_rect)
+                else:
+                    self.screen.blit(return_menu, return_rect)
+
+            if self.running:
+                # Each frame redraws the background, gets robot position, redraws grid and then redraws robot
+                self.screen.fill(self.black)
+                self.maze.draw_grid(
+                    self.block,
+                    self.margin,
+                    self.window_width,
+                    self.window_height,
+                    self.screen
+                )
+                self.obstacle_rect = self.objects.draw_obstacles(
+                    self.margin,
+                    self.screen,
+                    self.block,
+                    self.obstacles
+                )
+                self.energy_rect = self.energy.draw_energy(
+                    self.margin,
+                    self.screen,
+                    self.block,
+                    self.energy_pos
+                )
+                self.handle_events()
+                self.energy.quantity += self.robot.energy_gained
+                self.robot.energy_gained = 0
+                self.energy_pos = self.energy.remove_energy(
+                    self.energy_pos,
+                    self.robot.visited_energy,
+                    self.margin,
+                    self.block
+                )
+                self.energy_text = self.font.render(f"Energy: {self.energy.quantity}", True, (255, 255, 255))
+                self.screen.blit(self.energy_text, (10, 10))
+                self.robot.draw(self.screen)
+                if self.energy.quantity == 0:
+                    self.running = False
+                    self.game_over = True
+                    
             pygame.display.flip()
             self.clock.tick(60)
 
@@ -159,7 +196,18 @@ class Game:
                         self.running = True
                         self.menu = False
                     if self.quit_hover_rect.collidepoint(event.pos):
+                        print("hello")
                         self.stop()
+
+            if self.game_over:
+                if event.type == pygame.MOUSEBUTTONDOWN:
+                    if self.replay_hover_rect.collidepoint(event.pos):
+                        self.running = True
+                        self.game_over = False
+                    if self.return_hover_rect.collidepoint(event.pos):
+                        self.menu = True
+                        self.game_over = False
+
             # Gets user input for movement. Each press only registers a single input.
             if self.running:
                 if event.type == pygame.KEYDOWN:
