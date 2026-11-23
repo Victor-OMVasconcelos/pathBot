@@ -8,6 +8,7 @@ from energy import Energy
 class Game:
     def __init__(self):
         self.black = (0, 0, 0)
+        self.blue = (0,0,139)
         self.window_height = 500
         self.window_width = 500
         self.margin = 50
@@ -18,7 +19,9 @@ class Game:
         pygame.init()
 
         self.screen = pygame.display.set_mode((self.window_width, self.window_height))
+        self.title_font = pygame.font.Font(None,72)
         self.font = pygame.font.Font(None, 36)
+        self.hover_font = pygame.font.Font(None, 48)
         self.clock = pygame.time.Clock()
         
         pygame.display.set_caption("Game Window")
@@ -57,6 +60,49 @@ class Game:
 
 
     def start(self):
+        while self.menu:
+            mouse_pos = pygame.mouse.get_pos()
+            self.handle_events()
+
+            self.screen.fill(self.blue)
+
+            # Title
+            menu_title = self.title_font.render(f"Pathbot", True, (6, 64, 43))
+            title_rect = menu_title.get_rect()
+            title_rect.center = (self.window_width // 2, self.window_height // 4)
+            self.screen.blit(menu_title, title_rect)
+
+            # Start button
+            menu_start = self.font.render(f"Start", True, (120, 120, 120))
+            start_rect = menu_start.get_rect()
+            start_rect.center = (self.window_width // 2, self.window_height // 2)
+
+            menu_start_hover = self.hover_font.render(f"Start", True, (255, 255, 255))
+            self.start_hover_rect = menu_start_hover.get_rect()
+            self.start_hover_rect.center = (self.window_width // 2, self.window_height // 2)
+
+            if start_rect.collidepoint(mouse_pos):
+                self.screen.blit(menu_start_hover, self.start_hover_rect)
+            else:
+                self.screen.blit(menu_start, start_rect)
+
+            # Quit button
+            menu_quit = self.font.render(f"Quit", True, (120, 120, 120))
+            quit_rect = menu_quit.get_rect()
+            quit_rect.center = (self.window_width // 2, self.window_height // 1.5)
+
+            menu_quit_hover = self.hover_font.render(f"Quit", True, (255, 255, 255))
+            self.quit_hover_rect = menu_quit_hover.get_rect()
+            self.quit_hover_rect.center = (self.window_width // 2, self.window_height // 1.5)
+
+            if quit_rect.collidepoint(mouse_pos):
+                self.screen.blit(menu_quit_hover, self.quit_hover_rect)
+            else:
+                self.screen.blit(menu_quit, quit_rect)
+
+            pygame.display.flip()
+            self.clock.tick(60)
+
         while self.running:
             # Each frame redraws the background, gets robot position, redraws grid and then redraws robot
             self.screen.fill(self.black)
@@ -100,41 +146,51 @@ class Game:
 
     def stop(self):
         self.running = False
+        self.menu = False
+        self.game_over = False
 
     def handle_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.stop()
+            if self.menu:
+                if event.type == pygame.MOUSEBUTTONDOWN:
+                    if self.start_hover_rect.collidepoint(event.pos):
+                        self.running = True
+                        self.menu = False
+                    if self.quit_hover_rect.collidepoint(event.pos):
+                        self.stop()
             # Gets user input for movement. Each press only registers a single input.
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_UP:
-                    self.robot.move(
-                        self.screen,
-                        self.obstacle_rect,
-                        self.energy_rect,
-                        up=True
-                    )
-                if event.key == pygame.K_DOWN:
-                    self.robot.move(
-                        self.screen,
-                        self.obstacle_rect,
-                        self.energy_rect,
-                        down=True
-                    )
-                if event.key == pygame.K_LEFT:
-                    self.robot.move(
-                        self.screen,
-                        self.obstacle_rect,
-                        self.energy_rect,
-                        left=True
-                    )
-                if event.key == pygame.K_RIGHT:
-                    self.robot.move(
-                        self.screen,
-                        self.obstacle_rect,
-                        self.energy_rect,
-                        right=True
-                    )
+            if self.running:
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_UP:
+                        self.robot.move(
+                            self.screen,
+                            self.obstacle_rect,
+                            self.energy_rect,
+                            up=True
+                        )
+                    if event.key == pygame.K_DOWN:
+                        self.robot.move(
+                            self.screen,
+                            self.obstacle_rect,
+                            self.energy_rect,
+                            down=True
+                        )
+                    if event.key == pygame.K_LEFT:
+                        self.robot.move(
+                            self.screen,
+                            self.obstacle_rect,
+                            self.energy_rect,
+                            left=True
+                        )
+                    if event.key == pygame.K_RIGHT:
+                        self.robot.move(
+                            self.screen,
+                            self.obstacle_rect,
+                            self.energy_rect,
+                            right=True
+                        )
 
     def get_block_size(self):
         # Gets the maze block size, 1/10 of the window (excluding margins)
