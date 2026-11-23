@@ -157,6 +157,9 @@ class Game:
                 if self.energy.quantity == 0:
                     self.running = False
                     self.game_over = True
+                if self.robot.robot_rect.colliderect(self.maze.end_rect):
+                    self.running = False
+                    self.game_over = True
                     
             pygame.display.flip()
             self.clock.tick(60)
