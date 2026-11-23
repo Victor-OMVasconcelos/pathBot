@@ -6,6 +6,7 @@ class Robot:
         self.speed = 40
         self.energy_gained = 0
         self.visited_energy = []
+        self.step_count = 0
         # Gets the sprite in the sprite sheet
         self.robot_sheet = pygame.image.load("assets/goblin_walk.png").convert_alpha()
         self.robot = self.robot_sheet.subsurface(pygame.Rect(0, 0, 32, 24))
@@ -28,6 +29,8 @@ class Robot:
 
     def move(self, screen, obstacle, energy, up=False, down=False, left=False, right=False):
         # Alters current position based on input
+        original_x = self.robot_rect.x
+        original_y = self.robot_rect.y
         if up and self.robot_rect.center[1] > self.initial_pos[1]:
             self.robot_rect.y -= self.speed
             self.energy_gained -= 1
@@ -55,7 +58,10 @@ class Robot:
             if self.check_colissions(obstacle, energy):
                 self.robot_rect.x -= self.speed
                 self.energy_gained += 1
-        
+
+        if self.robot_rect.x != original_x or self.robot_rect.y != original_y:
+            self.step_count += 1
+
 
     def get_initial_positions(self,block,margin):
         # Gets the initial center positions
