@@ -31,38 +31,18 @@ class Game:
         self.objects = Objects()
         self.energy = Energy()
 
-        self.screen.fill(self.black)
-        self.maze.draw_grid(
-            self.block,
-            self.margin,
-            self.window_width,
-            self.window_height,
-            self.screen
-        )
         self.robot.initial_pos = self.robot.get_initial_positions(self.block,self.margin)
         self.robot.robot_rect.center = self.robot.initial_pos
-        self.robot.draw(self.screen)
 
         self.obstacles = self.objects.obstacle_generator()
         self.energy_pos = self.energy.energy_generator(self.obstacles)
-        self.obstacle_rect = self.objects.draw_obstacles(
-            self.margin,
-            self.screen,
-            self.block,
-            self.obstacles
-        )
-        self.energy_rect = self.energy.draw_energy(
-            self.margin,
-            self.screen,
-            self.block,
-            self.energy_pos
-        )
 
 
     def start(self):
         while self.menu or self.game_over or self.running:
             mouse_pos = pygame.mouse.get_pos()
             self.handle_events()
+
             if self.menu:
                 self.screen.fill(self.blue)
 
