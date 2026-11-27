@@ -159,7 +159,7 @@ class Game:
                 self.energy_text = self.font.render(f"Energy: {self.energy.quantity}", True, (255, 255, 255))
                 self.screen.blit(self.energy_text, (10, 10))
                 self.step_text = self.font.render(f"Steps: {self.robot.step_count}", True, (255, 255, 255))
-                self.screen.blit(self.step_text, (self.window_width - 100, 10))
+                self.screen.blit(self.step_text, (self.window_width - 120, 10))
 
 
                 self.robot.draw(self.screen)
