@@ -93,6 +93,12 @@ class Game:
                 title_rect.center = (self.window_width // 2, self.window_height // 4)
                 self.screen.blit(self.over_title, title_rect)
 
+                # Steps taken
+                steps_taken = self.font.render(f"Steps taken: {self.robot.step_count}", True, (255,255,255))
+                steps_taken_rect = steps_taken.get_rect()
+                steps_taken_rect.center = (self.window_width // 2, self.window_height // 3)
+                self.screen.blit(steps_taken,steps_taken_rect)
+
                 # Replay button
                 replay = self.font.render(f"Replay", True, (120, 120, 120))
                 replay_rect = replay.get_rect()
