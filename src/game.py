@@ -15,6 +15,7 @@ class Game:
         self.menu = True
         self.running = False
         self.game_over = False
+        self.win_counter = 0
         self.block = self.get_block_size()
         pygame.init()
 
@@ -120,6 +121,9 @@ class Game:
                 else:
                     self.screen.blit(return_menu, return_rect)
 
+                self.win_text = self.font.render(f"Wins: {self.win_counter}", True, (255, 255, 255))
+                self.screen.blit(self.win_text, (10, 10))
+
             if self.running:
                 # Each frame redraws the background, gets robot position, redraws grid and then redraws robot
                 self.screen.fill(self.black)
@@ -151,10 +155,13 @@ class Game:
                     self.margin,
                     self.block
                 )
+                
                 self.energy_text = self.font.render(f"Energy: {self.energy.quantity}", True, (255, 255, 255))
                 self.screen.blit(self.energy_text, (10, 10))
                 self.step_text = self.font.render(f"Steps: {self.robot.step_count}", True, (255, 255, 255))
                 self.screen.blit(self.step_text, (self.window_width - 100, 10))
+
+
                 self.robot.draw(self.screen)
                 if self.energy.quantity == 0:
                     self.over_title = self.title_font.render(f"Game over", True, (255, 0, 0))
@@ -162,6 +169,7 @@ class Game:
                     self.game_over = True
                 if self.robot.robot_rect.colliderect(self.maze.end_rect):
                     self.over_title = self.title_font.render(f"Maze completed!", True, (144, 238, 144))
+                    self.win_counter += 1
                     self.running = False
                     self.game_over = True
                     
