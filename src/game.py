@@ -189,9 +189,11 @@ class Game:
             if self.game_over:
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     if self.replay_hover_rect.collidepoint(event.pos):
+                        self.reset_game()
                         self.running = True
                         self.game_over = False
                     if self.return_hover_rect.collidepoint(event.pos):
+                        self.reset_game()
                         self.menu = True
                         self.game_over = False
 
@@ -232,3 +234,11 @@ class Game:
         block_height = (self.window_height - (self.margin * 2)) // 10
         block_width = (self.window_width - (self.margin * 2)) // 10
         return block_width,block_height
+    
+    def reset_game(self):
+        self.obstacles = self.objects.obstacle_generator()
+        self.energy_pos = self.energy.energy_generator(self.obstacles)
+        self.energy.quantity = 30
+        self.robot.visited_energy = []
+        self.robot.step_count = 0
+        self.robot.robot_rect.center = self.robot.initial_pos 
