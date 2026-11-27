@@ -12,9 +12,9 @@ class Game:
         self.window_height = 500
         self.window_width = 500
         self.margin = 50
-        self.menu = False
+        self.menu = True
         self.running = False
-        self.game_over = True
+        self.game_over = False
         self.block = self.get_block_size()
         pygame.init()
 
@@ -25,6 +25,7 @@ class Game:
         self.clock = pygame.time.Clock()
         
         pygame.display.set_caption("Game Window")
+        self.over_title = ""
 
         self.maze = Maze()
         self.robot = Robot()
@@ -87,10 +88,9 @@ class Game:
                 self.screen.fill(self.blue)
 
                 # Game over
-                over_title = self.title_font.render(f"Game over", True, (255, 0, 0))
-                title_rect = over_title.get_rect()
+                title_rect = self.over_title.get_rect()
                 title_rect.center = (self.window_width // 2, self.window_height // 4)
-                self.screen.blit(over_title, title_rect)
+                self.screen.blit(self.over_title, title_rect)
 
                 # Replay button
                 replay = self.font.render(f"Replay", True, (120, 120, 120))
@@ -157,9 +157,11 @@ class Game:
                 self.screen.blit(self.step_text, (self.window_width - 100, 10))
                 self.robot.draw(self.screen)
                 if self.energy.quantity == 0:
+                    self.over_title = self.title_font.render(f"Game over", True, (255, 0, 0))
                     self.running = False
                     self.game_over = True
                 if self.robot.robot_rect.colliderect(self.maze.end_rect):
+                    self.over_title = self.title_font.render(f"Maze completed!", True, (144, 238, 144))
                     self.running = False
                     self.game_over = True
                     
