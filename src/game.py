@@ -4,6 +4,7 @@ from maze import Maze
 from robot import Robot 
 from objects import Objects
 from energy import Energy
+from pathfinding import PathFinder
 
 class Game:
     def __init__(self):
@@ -17,6 +18,7 @@ class Game:
         self.game_over = False
         self.win_counter = 0
         self.block = self.get_block_size()
+        self.pathfinder = PathFinder(frames_por_passo=15, tamanho=10)  # Initialize the pathfinder with the desired frames per step and size of the grid
         pygame.init()
 
         self.screen = pygame.display.set_mode((self.window_width, self.window_height))
@@ -153,6 +155,7 @@ class Game:
                     self.energy_pos
                 )
                 self.handle_events()
+                self.pathfinder.bfs(self) #Execute the pathfinding algorithm to move the robot automatically
                 self.energy.quantity += self.robot.energy_gained
                 self.robot.energy_gained = 0
                 self.energy_pos = self.energy.remove_energy(
@@ -212,37 +215,7 @@ class Game:
                         self.game_over = False
 
             # Gets user input for movement. Each press only registers a single input.
-            if self.running:
-                if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_UP:
-                        self.robot.move(
-                            self.screen,
-                            self.obstacle_rect,
-                            self.energy_rect,
-                            up=True
-                        )
-                    if event.key == pygame.K_DOWN:
-                        self.robot.move(
-                            self.screen,
-                            self.obstacle_rect,
-                            self.energy_rect,
-                            down=True
-                        )
-                    if event.key == pygame.K_LEFT:
-                        self.robot.move(
-                            self.screen,
-                            self.obstacle_rect,
-                            self.energy_rect,
-                            left=True
-                        )
-                    if event.key == pygame.K_RIGHT:
-                        self.robot.move(
-                            self.screen,
-                            self.obstacle_rect,
-                            self.energy_rect,
-                            right=True
-                        )
-
+            
     def get_block_size(self):
         # Gets the maze block size, 1/10 of the window (excluding margins)
         block_height = (self.window_height - (self.margin * 2)) // 10
