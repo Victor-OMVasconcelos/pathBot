@@ -214,7 +214,6 @@ class Game:
                         self.menu = True
                         self.game_over = False
 
-            # Gets user input for movement. Each press only registers a single input.
             
     def get_block_size(self):
         # Gets the maze block size, 1/10 of the window (excluding margins)
