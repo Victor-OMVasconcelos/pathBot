@@ -36,19 +36,19 @@ class PathFinder:
     # ------------------------------------------------------------------
     # Métodos públicos: um por algoritmo
     # ------------------------------------------------------------------
-    def bfs(self, game):
-        self._executar(game, "bfs", self._busca_bfs)
+    def bfs(self, game, robot_id, marginx):
+        self._executar(game, robot_id, marginx, "bfs", self._busca_bfs)
 
     def dfs(self, game):
         self._executar(game, "dfs", self._busca_dfs)
 
-    def a_star(self, game):
-        self._executar(game, "a_star", self._busca_a_star)
+    def a_star(self, game, robot_id, marginx):
+        self._executar(game,robot_id, marginx, "a_star", self._busca_a_star)
 
     # ------------------------------------------------------------------
     # Controle de movimento
     # ------------------------------------------------------------------
-    def _executar(self, game, nome, busca):
+    def _executar(self, game, robot_id, marginx, nome, busca):
         # Recalcula se trocou de algoritmo ou se o jogo foi resetado
         # (reset_game gera uma nova lista de obstáculos)
         if self._algoritmo != nome or self._obstaculos is not game.obstacles:
@@ -69,7 +69,8 @@ class PathFinder:
             return
         self._frame = 0
 
-        atual = self._celula_do_robo(game)
+        atual = self._celula_do_robo(game, robot_id, marginx)
+
         if atual not in self._caminho:
             return
         i = self._caminho.index(atual)
@@ -82,14 +83,22 @@ class PathFinder:
             game.screen,
             game.obstacle_rect,
             game.energy_rect,
+            robot_id,
             **{direcao: True},
         )
 
-    def _celula_do_robo(self, game):
-        block_width, block_height = game.block
-        cx, cy = game.robot.robot_rect.center
-        return ((cx - game.margin) // block_width + 1,
-                (cy - game.margin) // block_height + 1)
+    def _celula_do_robo(self, game, robot_id, marginx):
+        block = game.block
+
+        if robot_id == 1:
+            cx, cy = game.robot.robot_rect_1.center
+        else:
+            cx, cy = game.robot.robot_rect_2.center
+
+        return (
+            (cx - marginx) // block + 1,
+            (cy - game.margin_y) // block + 1
+        )
 
     # ------------------------------------------------------------------
     # Algoritmos (grid 1..10, obstáculos = set de (x, y))

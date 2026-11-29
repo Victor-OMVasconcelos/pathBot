@@ -2,7 +2,6 @@ import pygame
 
 class Robot:
     def __init__(self):
-        self.position = (0, 0)
         self.speed = 0
         self.energy_gained = 0
         self.visited_energy = []
@@ -16,70 +15,81 @@ class Robot:
         self.robot = self.robot.subsurface(visible_area)
         self.robot = pygame.transform.scale(
             self.robot, 
-            (self.robot.get_width() * 2, self.robot.get_height() * 2)
+            (self.robot.get_width() * 4, self.robot.get_height() * 4)
         )
-        self.robot_rect = self.robot.get_rect(
-
-        )
-        self.initial_pos = (0,0)
-        self.robot_rect.center = self.initial_pos 
+        self.robot_rect_1 = self.robot.get_rect()
+        self.robot_rect_2 = self.robot.get_rect()
+        self.initial_pos_1 = (0,0)
+        self.initial_pos_2 = (0,0)
+        self.robot_rect_1.center = self.initial_pos_1
+        self.robot_rect_2.center = self.initial_pos_2
 
     def draw(self, screen):
-        screen.blit(self.robot, self.robot_rect)
+        screen.blit(self.robot, self.robot_rect_1)
+        screen.blit(self.robot, self.robot_rect_2)
 
-    def move(self, screen, obstacle, energy, up=False, down=False, left=False, right=False):
+    def move(self, screen, obstacle, energy, robot_id, up=False, down=False, left=False, right=False):
+    
+        if robot_id == 1:
+            robot_rect = self.robot_rect_1
+            initial_pos = self.initial_pos_1
+        else:
+            robot_rect = self.robot_rect_2
+            initial_pos = self.initial_pos_2
+
         # Alters current position based on input
-        original_x = self.robot_rect.x
-        original_y = self.robot_rect.y
-        if up and self.robot_rect.center[1] > self.initial_pos[1]:
-            self.robot_rect.y -= self.speed
+        original_x = robot_rect.x
+        original_y = robot_rect.y
+
+        if up and robot_rect.center[1] > initial_pos[1]:
+            robot_rect.y -= self.speed
             self.energy_gained -= 1
-            if self.check_colissions(obstacle, energy):
-                self.robot_rect.y += self.speed
+            if self.check_colissions(obstacle, energy, robot_rect):
+                robot_rect.y += self.speed
                 self.energy_gained += 1
 
-        if down and self.robot_rect.center[1] < (screen.get_height() - self.initial_pos[1]):
-            self.robot_rect.y += self.speed
+        if down and robot_rect.center[1] < initial_pos[1] + (9 * self.speed):
+            robot_rect.y += self.speed
             self.energy_gained -= 1
-            if self.check_colissions(obstacle, energy):
-                self.robot_rect.y -= self.speed
+            if self.check_colissions(obstacle, energy,robot_rect):
+                robot_rect.y -= self.speed
                 self.energy_gained += 1
 
-        if left and self.robot_rect.center[0] > self.initial_pos[0]:
-            self.robot_rect.x -= self.speed
+        if left and robot_rect.center[0] > initial_pos[0]:
+            robot_rect.x -= self.speed
             self.energy_gained -= 1
-            if self.check_colissions(obstacle, energy):
-                self.robot_rect.x += self.speed
+            if self.check_colissions(obstacle, energy, robot_rect):
+                robot_rect.x += self.speed
                 self.energy_gained += 1
 
-        if right and self.robot_rect.center[0] < (screen.get_width() - self.initial_pos[0]):
-            self.robot_rect.x += self.speed
+        if right and robot_rect.center[0] < initial_pos[0] + (9 * self.speed):
+            robot_rect.x += self.speed
             self.energy_gained -= 1
-            if self.check_colissions(obstacle, energy):
-                self.robot_rect.x -= self.speed
+            if self.check_colissions(obstacle, energy, robot_rect):
+                robot_rect.x -= self.speed
                 self.energy_gained += 1
 
-        if self.robot_rect.x != original_x or self.robot_rect.y != original_y:
+        if robot_rect.x != original_x or robot_rect.y != original_y:
             self.step_count += 1
 
 
-    def get_initial_positions(self,block,margin):
+    def get_initial_positions(self,block,marginx,marginy,screen):
         # Gets the initial center positions
-        block_width, block_height = block
-        self.speed = block_width
-        initial_center_x = margin + (block_width // 2)
-        initial_center_y = margin + (block_height // 2)
+        self.speed = block
+        initial_center_x_1 = marginx + (block // 2)
+        initial_center_y_1 = marginy + (block // 2)
+        initial_center_x_2 = (screen.get_width() * 0.55) + (block // 2)
+        initial_center_y_2 = marginy + (block // 2)
 
-        # 10 is an arbitrary number to make the robots height more centered
-        return (initial_center_x, initial_center_y)
+        return (initial_center_x_1, initial_center_y_1), (initial_center_x_2, initial_center_y_2)
     
-    def check_colissions(self, obstacle, energy):
+    def check_colissions(self, obstacle, energy, robot_rect):
         for obst in obstacle:
-            if self.robot_rect.colliderect(obst):
+            if robot_rect.colliderect(obst):
                 return True
         
         for eng in energy:
-            if self.robot_rect.colliderect(eng[0]):
+            if robot_rect.colliderect(eng[0]):
                 self.energy_gained += eng[1] + 1 # +1 to return the cost of moving
                 self.visited_energy.append(eng[0])
 

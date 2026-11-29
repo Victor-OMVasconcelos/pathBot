@@ -14,7 +14,6 @@ class Game:
         self.running = False
         self.game_over = False
         self.win_counter = 0
-        self.pathfinder = PathFinder(frames_por_passo=15, tamanho=10)  # Initialize the pathfinder with the desired frames per step and size of the grid
         pygame.init()
 
         screen_info = pygame.display.Info()
@@ -37,9 +36,15 @@ class Game:
         self.robot = Robot()
         self.objects = Objects()
         self.energy = Energy()
+        # Initialize the pathfinder with the desired frames per step and size of the grid
+        self.pathfinder_1 = PathFinder(frames_por_passo=15, tamanho=10)
+        self.pathfinder_2 = PathFinder(frames_por_passo=15, tamanho=10) 
 
-        self.robot.initial_pos = self.robot.get_initial_positions(self.block,self.margin)
-        self.robot.robot_rect.center = self.robot.initial_pos
+        self.robot.initial_pos_1, self.robot.initial_pos_2 = self.robot.get_initial_positions(
+            self.block,self.margin_x,self.margin_y,self.screen
+        )
+        self.robot.robot_rect_1.center = self.robot.initial_pos_1
+        self.robot.robot_rect_2.center = self.robot.initial_pos_2
 
         self.obstacles = self.objects.obstacle_generator()
         self.energy_pos = self.energy.energy_generator(self.obstacles)
@@ -161,7 +166,8 @@ class Game:
                     self.energy_pos
                 )
                 self.handle_events()
-                self.pathfinder.bfs(self) #Execute the pathfinding algorithm to move the robot automatically
+                self.pathfinder_1.bfs(self, 1, self.margin_x) #Execute the pathfinding algorithm to move the robot automatically
+                self.pathfinder_2.a_star(self, 2, self.window_width * 0.55) 
                 self.energy.quantity += self.robot.energy_gained
                 self.robot.energy_gained = 0
                 self.energy_pos = self.energy.remove_energy(
@@ -233,4 +239,5 @@ class Game:
         self.energy.quantity = 30
         self.robot.visited_energy = []
         self.robot.step_count = 0
-        self.robot.robot_rect.center = self.robot.initial_pos 
+        self.robot.robot_rect_1.center = self.robot.initial_pos_1
+        self.robot.robot_rect_2.center = self.robot.initial_pos_2
