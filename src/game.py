@@ -23,6 +23,10 @@ class Game:
         maze_size = self.block * 10
         self.margin_x = self.window_width * 0.05
         self.margin_y = (self.window_height - maze_size) / 2
+        self.robot_1_finished = False
+        self.robot_2_finished = False
+        self.robot_1_failed = False
+        self.robot_2_failed = False
         self.screen = pygame.display.set_mode((self.window_width, self.window_height))
         self.title_font = pygame.font.Font(None,72)
         self.font = pygame.font.Font(None, 36)
@@ -211,12 +215,32 @@ class Game:
 
 
                 self.robot.draw(self.screen)
-                if self.energy.quantity == 0:
-                    self.over_title = self.title_font.render(f"Game over", True, (255, 0, 0))
+
+                if self.energy.quantity_1 <= 0:
+                    self.robot_1_failed = True
+
+                if self.energy.quantity_2 <= 0:
+                    self.robot_2_failed = True
+
+                if self.robot_1_failed and self.robot_2_failed:
+                    self.over_title = self.title_font.render(
+                        "Game over", True, (255, 0, 0)
+                    )
                     self.running = False
                     self.game_over = True
-                if self.robot.robot_rect.colliderect(self.maze.end_rect):
-                    self.over_title = self.title_font.render(f"Maze completed!", True, (144, 238, 144))
+                    
+                if self.robot.robot_rect_1.colliderect(self.maze.end_rect_1):
+                    print("1 FINISHED")
+                    self.robot_1_finished = True
+
+                if self.robot.robot_rect_2.colliderect(self.maze.end_rect_2):
+                    print("2 FINISHED")
+                    self.robot_2_finished = True
+
+                if self.robot_1_finished and self.robot_2_finished:
+                    self.over_title = self.title_font.render(
+                        "Maze completed!", True, (144, 238, 144)
+                    )
                     self.win_counter += 1
                     self.running = False
                     self.game_over = True
