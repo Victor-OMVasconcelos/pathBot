@@ -79,10 +79,15 @@ class PathFinder:
         proximo = self._caminho[i + 1]
         direcao = self.DIRECOES[(proximo[0] - atual[0], proximo[1] - atual[1])]
 
+        if robot_id == 1:
+            energy_rect = game.energy_rect_1
+        else:
+            energy_rect = game.energy_rect_2
+
         game.robot.move(
             game.screen,
             game.obstacle_rect,
-            game.energy_rect,
+            energy_rect,
             robot_id,
             **{direcao: True},
         )

@@ -49,6 +49,9 @@ class Game:
         self.obstacles = self.objects.obstacle_generator()
         self.energy_pos = self.energy.energy_generator(self.obstacles)
 
+        self.energy_pos_1 = self.energy_pos.copy()
+        self.energy_pos_2 = self.energy_pos.copy()
+
 
     def start(self):
         while self.menu or self.game_over or self.running:
@@ -158,22 +161,41 @@ class Game:
                     self.block,
                     self.obstacles
                 )
-                self.energy_rect = self.energy.draw_energy(
+                self.energy_rect_1 = self.energy.draw_energy(
                     self.margin_x,
                     self.margin_y,
                     self.screen,
                     self.block,
-                    self.energy_pos
+                    self.energy_pos_1
+                )
+
+                self.energy_rect_2 = self.energy.draw_energy(
+                    self.window_width * 0.55,
+                    self.margin_y,
+                    self.screen,
+                    self.block,
+                    self.energy_pos_2
                 )
                 self.handle_events()
                 self.pathfinder_1.bfs(self, 1, self.margin_x) #Execute the pathfinding algorithm to move the robot automatically
                 self.pathfinder_2.a_star(self, 2, self.window_width * 0.55) 
-                self.energy.quantity += self.robot.energy_gained
-                self.robot.energy_gained = 0
-                self.energy_pos = self.energy.remove_energy(
-                    self.energy_pos,
-                    self.robot.visited_energy,
-                    self.margin,
+                self.energy.quantity_1 += self.robot.energy_gained_1
+                self.energy.quantity_2 += self.robot.energy_gained_2
+                self.robot.energy_gained_1 = 0
+                self.robot.energy_gained_2 = 0
+                self.energy_pos_1 = self.energy.remove_energy(
+                    self.energy_pos_1,
+                    self.robot.visited_energy_1,
+                    self.margin_x,
+                    self.margin_y,
+                    self.block
+                )
+
+                self.energy_pos_2 = self.energy.remove_energy(
+                    self.energy_pos_2,
+                    self.robot.visited_energy_2,
+                    self.window_width * 0.55,
+                    self.margin_y,
                     self.block
                 )
                 

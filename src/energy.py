@@ -7,7 +7,8 @@ class Energy:
         self.color_small = (255, 255, 0)
         self.color_large = (0, 0, 255)
 
-        self.quantity = 30
+        self.quantity_1 = 30
+        self.quantity_2 = 30
         self.large_energy_pack = 10
         self.small_energy_pack = 5
 
@@ -38,29 +39,31 @@ class Energy:
         energy = []
 
         for x,y,z in eng_packs:
-            start_first_x = (block * (x - 1)) + marginx
-            start_second_x = (block * (x - 1)) + ((screen.get_width() * 0.55))
+            start_x = (block * (x - 1)) + marginx
             start_y = (block * (y - 1)) + marginy
+
             if z == 5:
-                eng_rect_1 = pygame.draw.rect(screen, self.color_small, pygame.Rect(start_first_x,start_y, block, block))
-                eng_rect_2 = pygame.draw.rect(screen, self.color_small, pygame.Rect(start_second_x,start_y, block, block))
-                energy.extend([(eng_rect_1, z),(eng_rect_2,z)])
+                color = self.color_small
             if z == 10:
-                eng_rect_1 = pygame.draw.rect(screen, self.color_large, pygame.Rect(start_first_x,start_y, block, block))
-                eng_rect_2 = pygame.draw.rect(screen, self.color_large, pygame.Rect(start_second_x,start_y, block, block))
-                energy.extend([(eng_rect_1, z),(eng_rect_2,z)])
+                color = self.color_large
+            eng_rect = pygame.draw.rect(
+                screen, color,
+                pygame.Rect(start_x, start_y, block, block)
+            )
+
+            energy.append((eng_rect, z))
+
         return energy
     
-    def remove_energy(self,energy_pos,visited_energy,margin,block):
-        block_width, block_height = block
+    def remove_energy(self,energy_pos,visited_energy,marginx, marginy, block):
         corrected_visited_energy = []
         remaining_energy = []
 
         for rect in visited_energy:
             x,y = rect.topleft
 
-            x_cord = ((x - margin) // block_width) + 1
-            y_cord = ((y - margin) // block_height) + 1
+            x_cord = round((x - marginx) / block) + 1
+            y_cord = round((y - marginy) / block) + 1
 
             corrected_visited_energy.append((x_cord,y_cord))
 
