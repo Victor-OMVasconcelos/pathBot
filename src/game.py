@@ -13,7 +13,7 @@ class Game:
         self.menu = True
         self.running = False
         self.game_over = False
-        self.win_counter = 0
+        self.celulas_visitadas = 0
         pygame.init()
 
         screen_info = pygame.display.Info()
@@ -110,20 +110,55 @@ class Game:
                 title_rect.center = (self.window_width // 2, self.window_height // 4)
                 self.screen.blit(self.over_title, title_rect)
 
-                # Steps taken
-                steps_taken = self.font.render(f"Steps taken: {self.robot.step_count}", True, (255,255,255))
-                steps_taken_rect = steps_taken.get_rect()
-                steps_taken_rect.center = (self.window_width // 2, self.window_height // 3)
-                self.screen.blit(steps_taken,steps_taken_rect)
+                # Robot 1 results
+                robot_1_title = self.font.render("Robot 1 - BFS", True, (255, 255, 255))
+                robot_1_title_rect = robot_1_title.get_rect()
+                robot_1_title_rect.center = (self.window_width // 4, self.window_height // 3)
+                self.screen.blit(robot_1_title, robot_1_title_rect)
+
+                robot_1_status = "Alcançou a saída!" if self.robot_1_finished else "Não alcançou a saída"
+                robot_1_results = [
+                    robot_1_status,
+                    f"Passos realizados: {self.robot.step_count_1}",
+                    f"Células visitadas: {self.pathfinder_1.celulas_visitadas}",
+                    f"Energia restante: {self.energy.quantity_1}"
+                ]
+
+                for i, result in enumerate(robot_1_results):
+                    text = self.font.render(result, True, (255, 255, 255))
+                    text_rect = text.get_rect()
+                    text_rect.center = (self.window_width // 4, self.window_height // 2 + i * 40)
+                    self.screen.blit(text, text_rect)
+
+
+                # Robot 2 results
+                robot_2_title = self.font.render("Robot 2 - A*", True, (255, 255, 255))
+                robot_2_title_rect = robot_2_title.get_rect()
+                robot_2_title_rect.center = (self.window_width * 3 // 4, self.window_height // 3)
+                self.screen.blit(robot_2_title, robot_2_title_rect)
+
+                robot_2_status = "Alcançou a saída!" if self.robot_2_finished else "Não alcançou a saída"
+                robot_2_results = [
+                    robot_2_status,
+                    f"Passos realizados: {self.robot.step_count_2}",
+                    f"Células visitadas: {self.pathfinder_2.celulas_visitadas}",
+                    f"Energia restante: {self.energy.quantity_2}"
+                ]
+
+                for i, result in enumerate(robot_2_results):
+                    text = self.font.render(result, True, (255, 255, 255))
+                    text_rect = text.get_rect()
+                    text_rect.center = (self.window_width * 3 // 4, self.window_height // 2 + i * 40)
+                    self.screen.blit(text, text_rect)
 
                 # Replay button
                 replay = self.font.render(f"Replay", True, (120, 120, 120))
                 replay_rect = replay.get_rect()
-                replay_rect.center = (self.window_width // 2, self.window_height // 2)
+                replay_rect.center = (self.window_width // 2, self.window_height * 0.78)
 
                 replay_hover = self.hover_font.render(f"Replay", True, (255, 255, 255))
                 self.replay_hover_rect = replay_hover.get_rect()
-                self.replay_hover_rect.center = (self.window_width // 2, self.window_height // 2)
+                self.replay_hover_rect.center = (self.window_width // 2, self.window_height * 0.78)
 
                 if replay_rect.collidepoint(mouse_pos):
                     self.screen.blit(replay_hover, self.replay_hover_rect)
@@ -133,19 +168,16 @@ class Game:
                 # Return to menu button
                 return_menu = self.font.render(f"Return to main menu", True, (120, 120, 120))
                 return_rect = return_menu.get_rect()
-                return_rect.center = (self.window_width // 2, self.window_height // 1.5)
+                return_rect.center = (self.window_width // 2, self.window_height * 0.88)
 
                 return_menu_hover = self.hover_font.render(f"Return to main menu", True, (255, 255, 255))
                 self.return_hover_rect = return_menu_hover.get_rect()
-                self.return_hover_rect.center = (self.window_width // 2, self.window_height // 1.5)
+                self.return_hover_rect.center = (self.window_width // 2, self.window_height * 0.88)
 
                 if return_rect.collidepoint(mouse_pos):
                     self.screen.blit(return_menu_hover, self.return_hover_rect)
                 else:
                     self.screen.blit(return_menu, return_rect)
-
-                self.win_text = self.font.render(f"Wins: {self.win_counter}", True, (255, 255, 255))
-                self.screen.blit(self.win_text, (10, 10))
 
             if self.running:
                 # Each frame redraws the background, gets robot position, redraws grid and then redraws robot
@@ -224,24 +256,21 @@ class Game:
 
                 if self.robot_1_failed and self.robot_2_failed:
                     self.over_title = self.title_font.render(
-                        "Game over", True, (255, 0, 0)
+                        "Jogo encerrado!", True, (144, 238, 144)
                     )
                     self.running = False
                     self.game_over = True
-                    
+
                 if self.robot.robot_rect_1.colliderect(self.maze.end_rect_1):
-                    print("1 FINISHED")
                     self.robot_1_finished = True
 
                 if self.robot.robot_rect_2.colliderect(self.maze.end_rect_2):
-                    print("2 FINISHED")
                     self.robot_2_finished = True
 
                 if self.robot_1_finished and self.robot_2_finished:
                     self.over_title = self.title_font.render(
-                        "Maze completed!", True, (144, 238, 144)
+                        "Jogo encerrado!", True, (144, 238, 144)
                     )
-                    self.win_counter += 1
                     self.running = False
                     self.game_over = True
                     
@@ -263,7 +292,6 @@ class Game:
                         self.running = True
                         self.menu = False
                     if self.quit_hover_rect.collidepoint(event.pos):
-                        print("hello")
                         self.stop()
 
             if self.game_over:

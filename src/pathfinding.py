@@ -54,7 +54,7 @@ class PathFinder:
         if self._algoritmo != nome or self._obstaculos is not game.obstacles:
             self._algoritmo = nome
             self._obstaculos = game.obstacles
-            self._caminho = busca(set(game.obstacles))
+            self._caminho, self.celulas_visitadas = busca(set(game.obstacles))
             self._frame = 0
             if self._caminho is None:
                 print(f"[{nome}] Nenhum caminho encontrado até a saída.")
@@ -124,15 +124,21 @@ class PathFinder:
     def _busca_bfs(self, obstaculos):
         fila = deque([self.inicio])
         pais = {self.inicio: None}
+        visitados = set()
+
         while fila:
             atual = fila.popleft()
+            visitados.add(atual)
+
             if atual == self.fim:
-                return self._reconstruir(pais, atual)
+                return self._reconstruir(pais, atual), len(visitados)
+
             for viz in self._vizinhos(atual, obstaculos):
                 if viz not in pais:
                     pais[viz] = atual
                     fila.append(viz)
-        return None
+
+        return None, len(visitados)
 
     def _busca_dfs(self, obstaculos):
         pilha = [self.inicio]
@@ -153,22 +159,31 @@ class PathFinder:
         return None
 
     def _busca_a_star(self, obstaculos):
-        def h(c):  # distância de Manhattan até a saída
+        def h(c):
             return abs(c[0] - self.fim[0]) + abs(c[1] - self.fim[1])
 
         abertos = [(h(self.inicio), 0, self.inicio)]
         pais = {self.inicio: None}
         custo = {self.inicio: 0}
+        visitados = set()
+
         while abertos:
             _, g, atual = heapq.heappop(abertos)
-            if atual == self.fim:
-                return self._reconstruir(pais, atual)
+
             if g > custo[atual]:
                 continue
+
+            visitados.add(atual)
+
+            if atual == self.fim:
+                return self._reconstruir(pais, atual), len(visitados)
+
             for viz in self._vizinhos(atual, obstaculos):
                 novo = g + 1
+
                 if novo < custo.get(viz, float("inf")):
                     custo[viz] = novo
                     pais[viz] = atual
                     heapq.heappush(abertos, (novo + h(viz), novo, viz))
-        return None
+
+        return None, len(visitados)
