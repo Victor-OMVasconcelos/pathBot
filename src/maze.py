@@ -8,7 +8,7 @@ class Maze:
 
     def draw_grid(self,block,marginx,marginy,width,height,screen):
         # Draws a 10x10 grid
-        block = block
+        
         inbetween_space = width * 0.1
         for ix in range(10):
             for iy in range (10):

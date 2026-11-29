@@ -147,13 +147,15 @@ class Game:
                     self.screen
                 )
                 self.obstacle_rect = self.objects.draw_obstacles(
-                    self.margin,
+                    self.margin_x,
+                    self.margin_y,
                     self.screen,
                     self.block,
                     self.obstacles
                 )
                 self.energy_rect = self.energy.draw_energy(
-                    self.margin,
+                    self.margin_x,
+                    self.margin_y,
                     self.screen,
                     self.block,
                     self.energy_pos

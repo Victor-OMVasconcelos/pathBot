@@ -33,20 +33,22 @@ class Energy:
 
         return energy_pos
     
-    def draw_energy(self, margin, screen, block, eng_packs):
+    def draw_energy(self, marginx,marginy, screen, block, eng_packs):
         # Example: (2,2)
-        block_width, block_height = block
         energy = []
 
         for x,y,z in eng_packs:
-            start_x = (block_width * (x - 1)) + margin
-            start_y = (block_height * (y - 1)) + margin
+            start_first_x = (block * (x - 1)) + marginx
+            start_second_x = (block * (x - 1)) + ((screen.get_width() * 0.55))
+            start_y = (block * (y - 1)) + marginy
             if z == 5:
-                eng_rect = pygame.draw.rect(screen, self.color_small, pygame.Rect(start_x,start_y, block_width, block_height))
-                energy.append((eng_rect, z))
+                eng_rect_1 = pygame.draw.rect(screen, self.color_small, pygame.Rect(start_first_x,start_y, block, block))
+                eng_rect_2 = pygame.draw.rect(screen, self.color_small, pygame.Rect(start_second_x,start_y, block, block))
+                energy.extend([(eng_rect_1, z),(eng_rect_2,z)])
             if z == 10:
-                eng_rect = pygame.draw.rect(screen, self.color_large, pygame.Rect(start_x,start_y, block_width, block_height))
-                energy.append((eng_rect, z))
+                eng_rect_1 = pygame.draw.rect(screen, self.color_large, pygame.Rect(start_first_x,start_y, block, block))
+                eng_rect_2 = pygame.draw.rect(screen, self.color_large, pygame.Rect(start_second_x,start_y, block, block))
+                energy.extend([(eng_rect_1, z),(eng_rect_2,z)])
         return energy
     
     def remove_energy(self,energy_pos,visited_energy,margin,block):
