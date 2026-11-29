@@ -10,9 +10,9 @@ class Game:
     def __init__(self):
         self.black = (0, 0, 0)
         self.blue = (0,0,139)
-        self.window_height = 500
-        self.window_width = 500
-        self.margin = 50
+        self.window_height = 1000
+        self.window_width = 1000
+        self.margin = self.window_height // 10
         self.menu = True
         self.running = False
         self.game_over = False

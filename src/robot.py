@@ -3,7 +3,7 @@ import pygame
 class Robot:
     def __init__(self):
         self.position = (0, 0)
-        self.speed = 40
+        self.speed = 0
         self.energy_gained = 0
         self.visited_energy = []
         self.step_count = 0
@@ -66,6 +66,7 @@ class Robot:
     def get_initial_positions(self,block,margin):
         # Gets the initial center positions
         block_width, block_height = block
+        self.speed = block_width
         initial_center_x = margin + (block_width // 2)
         initial_center_y = margin + (block_height // 2)
 
