@@ -6,15 +6,30 @@ class Maze:
         self.green = (136,231,136)
         self.end_rect = ""
 
-    def draw_grid(self,block,margin,width,height,screen):
+    def draw_grid(self,block,marginx,marginy,width,height,screen):
         # Draws a 10x10 grid
-        block_width, block_height = block
-        for ix, x in enumerate(range(margin,width - margin,block_width)):
-            for iy, y in enumerate(range(margin,height - margin,block_height)):
+        block = block
+        inbetween_space = width * 0.1
+        for ix in range(10):
+            for iy in range (10):
+                x = marginx + ix * block
+                y = marginy + iy * block
                 if ix == 9 and iy == 9:
-                    rec = pygame.Rect(x,y,block_width,block_height)
+                    rec = pygame.Rect(x,y,block,block)
                     pygame.draw.rect(screen, self.green, rec)
                     self.end_rect = rec
                 else:
-                    rec = pygame.Rect(x,y,block_width,block_height)
+                    rec = pygame.Rect(x,y,block,block)
+                    pygame.draw.rect(screen, self.white, rec, 1)
+
+        for ix in range(10):
+            for iy in range(10):
+                x = width * 0.55 + ix * block
+                y = marginy + iy * block
+                if ix == 9 and iy == 9:
+                    rec = pygame.Rect(x,y,block,block)
+                    pygame.draw.rect(screen, self.green, rec)
+                    self.end_rect = rec
+                else:
+                    rec = pygame.Rect(x,y,block,block)
                     pygame.draw.rect(screen, self.white, rec, 1)

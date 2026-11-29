@@ -10,17 +10,20 @@ class Game:
     def __init__(self):
         self.black = (0, 0, 0)
         self.blue = (0,0,139)
-        self.window_height = 1000
-        self.window_width = 1000
-        self.margin = self.window_height // 10
         self.menu = True
         self.running = False
         self.game_over = False
         self.win_counter = 0
-        self.block = self.get_block_size()
         self.pathfinder = PathFinder(frames_por_passo=15, tamanho=10)  # Initialize the pathfinder with the desired frames per step and size of the grid
         pygame.init()
 
+        screen_info = pygame.display.Info()
+        self.window_width = screen_info.current_w
+        self.window_height = screen_info.current_h
+        self.block = self.get_block_size()
+        maze_size = self.block * 10
+        self.margin_x = self.window_width * 0.05
+        self.margin_y = (self.window_height - maze_size) / 2
         self.screen = pygame.display.set_mode((self.window_width, self.window_height))
         self.title_font = pygame.font.Font(None,72)
         self.font = pygame.font.Font(None, 36)
@@ -137,7 +140,8 @@ class Game:
                 self.screen.fill(self.black)
                 self.maze.draw_grid(
                     self.block,
-                    self.margin,
+                    self.margin_x,
+                    self.margin_y,
                     self.window_width,
                     self.window_height,
                     self.screen
@@ -217,9 +221,9 @@ class Game:
             
     def get_block_size(self):
         # Gets the maze block size, 1/10 of the window (excluding margins)
-        block_height = (self.window_height - (self.margin * 2)) // 10
-        block_width = (self.window_width - (self.margin * 2)) // 10
-        return block_width,block_height
+        maze_size = min(self.window_height * 0.8, self.window_width * 0.4)
+        block = maze_size / 10
+        return block
     
     def reset_game(self):
         self.obstacles = self.objects.obstacle_generator()
