@@ -36,14 +36,10 @@ class Robot:
         if robot_id == 1:
             robot_rect = self.robot_rect_1
             initial_pos = self.initial_pos_1
-            energy_gained = self.energy_gained_1
-            step_count = self.step_count_1
             visited_energy = self.visited_energy_1
         else:
             robot_rect = self.robot_rect_2
             initial_pos = self.initial_pos_2
-            energy_gained = self.energy_gained_2
-            step_count = self.step_count_2
             visited_energy = self.visited_energy_2
 
         # Alters current position based on input
@@ -52,34 +48,61 @@ class Robot:
 
         if up and robot_rect.center[1] > initial_pos[1]:
             robot_rect.y -= self.speed
-            energy_gained -= 1
-            if self.check_colissions(obstacle, energy, robot_rect, energy_gained, visited_energy):
+            if robot_id == 1:
+                self.energy_gained_1 -= 1
+            else:
+                self.energy_gained_2 -= 1
+            if self.check_colissions(obstacle, energy, robot_rect, robot_id, visited_energy):
                 robot_rect.y += self.speed
-                energy_gained += 1
+                if robot_id == 1:
+                    self.energy_gained_1 += 1
+                else:
+                    self.energy_gained_2 += 1
 
         if down and robot_rect.center[1] < initial_pos[1] + (9 * self.speed):
             robot_rect.y += self.speed
-            energy_gained -= 1
-            if self.check_colissions(obstacle, energy,robot_rect, energy_gained, visited_energy):
+            if robot_id == 1:
+                self.energy_gained_1 -= 1
+            else:
+                self.energy_gained_2 -= 1
+            if self.check_colissions(obstacle, energy,robot_rect, robot_id, visited_energy):
                 robot_rect.y -= self.speed
-                energy_gained += 1
+                if robot_id == 1:
+                    self.energy_gained_1 += 1
+                else:
+                    self.energy_gained_2 += 1
 
         if left and robot_rect.center[0] > initial_pos[0]:
             robot_rect.x -= self.speed
-            energy_gained -= 1
-            if self.check_colissions(obstacle, energy, robot_rect, energy_gained, visited_energy):
+            if robot_id == 1:
+                self.energy_gained_1 -= 1
+            else:
+                self.energy_gained_2 -= 1
+            if self.check_colissions(obstacle, energy, robot_rect, robot_id, visited_energy):
                 robot_rect.x += self.speed
-                energy_gained += 1
+                if robot_id == 1:
+                    self.energy_gained_1 += 1
+                else:
+                    self.energy_gained_2 += 1
 
         if right and robot_rect.center[0] < initial_pos[0] + (9 * self.speed):
             robot_rect.x += self.speed
-            energy_gained -= 1
-            if self.check_colissions(obstacle, energy, robot_rect, energy_gained, visited_energy):
+            if robot_id == 1:
+                self.energy_gained_1 -= 1
+            else:
+                self.energy_gained_2 -= 1
+            if self.check_colissions(obstacle, energy, robot_rect, robot_id, visited_energy):
                 robot_rect.x -= self.speed
-                energy_gained += 1
+                if robot_id == 1:
+                    self.energy_gained_1 += 1
+                else:
+                    self.energy_gained_2 += 1
 
         if robot_rect.x != original_x or robot_rect.y != original_y:
-            step_count += 1
+            if robot_id == 1:
+                self.step_count_1 += 1
+            else:
+                self.step_count_2 += 1
 
 
     def get_initial_positions(self,block,marginx,marginy,screen):
@@ -92,14 +115,18 @@ class Robot:
 
         return (initial_center_x_1, initial_center_y_1), (initial_center_x_2, initial_center_y_2)
     
-    def check_colissions(self, obstacle, energy, robot_rect, energy_gained, visited_energy):
+    def check_colissions(self, obstacle, energy, robot_rect, robot_id, visited_energy):
         for obst in obstacle:
             if robot_rect.colliderect(obst):
                 return True
         
         for eng in energy:
             if robot_rect.colliderect(eng[0]):
-                energy_gained += eng[1] + 1 # +1 to return the cost of moving
+                if robot_id == 1:
+                    self.energy_gained_1 += eng[1] + 1
+                else:
+                    self.energy_gained_2 += eng[1] + 1
+
                 visited_energy.append(eng[0])
 
         return False

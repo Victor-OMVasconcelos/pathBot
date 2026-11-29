@@ -199,10 +199,15 @@ class Game:
                     self.block
                 )
                 
-                self.energy_text = self.font.render(f"Energy: {self.energy.quantity}", True, (255, 255, 255))
-                self.screen.blit(self.energy_text, (10, 10))
-                self.step_text = self.font.render(f"Steps: {self.robot.step_count}", True, (255, 255, 255))
-                self.screen.blit(self.step_text, (self.window_width - 120, 10))
+                self.energy_text_1 = self.font.render(f"Energy: {self.energy.quantity_1}", True, (255, 255, 255))
+                self.screen.blit(self.energy_text_1, (self.margin_x, 10))
+                self.step_text_1 = self.font.render(f"Steps: {self.robot.step_count_1}", True, (255, 255, 255))
+                self.screen.blit(self.step_text_1, (self.margin_x + 200, 10))
+
+                self.energy_text_2 = self.font.render(f"Energy: {self.energy.quantity_2}", True, (255, 255, 255))
+                self.screen.blit(self.energy_text_2, (self.window_width * 0.55, 10))
+                self.step_text_2 = self.font.render(f"Steps: {self.robot.step_count_2}", True, (255, 255, 255))
+                self.screen.blit(self.step_text_2, (self.window_width * 0.55 + 200, 10))
 
 
                 self.robot.draw(self.screen)
