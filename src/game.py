@@ -293,6 +293,16 @@ class Game:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.stop()
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    self.stop()
+
+                if event.key == pygame.K_r and not self.menu:
+                    self.reset_game()
+                    self.running = True
+                    self.game_over = False
+                    self.menu = False
+
             if self.menu:
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     if self.start_hover_rect.collidepoint(event.pos):
