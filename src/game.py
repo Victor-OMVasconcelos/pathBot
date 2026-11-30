@@ -14,6 +14,7 @@ class Game:
         self.running = False
         self.game_over = False
         self.celulas_visitadas = 0
+        self.fast_forward = False
         pygame.init()
 
         screen_info = pygame.display.Info()
@@ -248,38 +249,27 @@ class Game:
 
                 self.robot.draw(self.screen)
 
+                # Check if robots ran out of energy
                 if self.energy.quantity_1 <= 0:
                     self.robot_1_failed = True
 
                 if self.energy.quantity_2 <= 0:
                     self.robot_2_failed = True
 
-                if self.robot_1_failed and self.robot_2_failed:
-                    self.over_title = self.title_font.render(
-                        "Jogo encerrado!", True, (144, 238, 144)
-                    )
-                    self.running = False
-                    self.game_over = True
-
+                # Check if robots reached the exits
                 if self.robot.robot_rect_1.colliderect(self.maze.end_rect_1):
                     self.robot_1_finished = True
 
                 if self.robot.robot_rect_2.colliderect(self.maze.end_rect_2):
                     self.robot_2_finished = True
 
-                if self.robot_1_finished and self.robot_2_finished:
-                    self.over_title = self.title_font.render(
-                        "Jogo encerrado!", True, (144, 238, 144)
-                    )
-                    self.running = False
-                    self.game_over = True
+                # Check if both robots have finished or failed
+                if (self.robot_1_finished or self.robot_1_failed) and \
+                (self.robot_2_finished or self.robot_2_failed):
 
-                if self.robot_1_finished and self.robot_2_failed or self.robot_1_failed and self.robot_2_finished:
-                    self.over_title = self.title_font.render(
-                        "Jogo encerrado!", True, (144, 238, 144)
-                    )
-                    self.running = False
-                    self.game_over = True
+                    if self.fast_forward:
+                        self.reset_game()
+                        self.running = True
                     
             pygame.display.flip()
             self.clock.tick(60)
@@ -302,6 +292,13 @@ class Game:
                     self.running = True
                     self.game_over = False
                     self.menu = False
+
+                if event.key == pygame.K_f:
+                    self.fast_forward = True
+
+            if event.type == pygame.KEYUP:
+                if event.key == pygame.K_f:
+                    self.fast_forward = False
 
             if self.menu:
                 if event.type == pygame.MOUSEBUTTONDOWN:
@@ -333,6 +330,9 @@ class Game:
         self.obstacles = self.objects.obstacle_generator()
         self.energy_pos = self.energy.energy_generator(self.obstacles)
 
+        self.energy_pos_1 = self.energy_pos.copy()
+        self.energy_pos_2 = self.energy_pos.copy()
+        
         # Reset energy
         self.energy.quantity_1 = 30
         self.energy.quantity_2 = 30

@@ -167,7 +167,9 @@ class PathFinder:
 
             self._frame += 1
 
-            if self._frame < self.frames_por_passo:
+            intervalo = 1 if game.fast_forward else self.frames_por_passo
+
+            if self._frame < intervalo:
                 return
 
             self._frame = 0
@@ -271,7 +273,9 @@ class PathFinder:
 
             self._frame += 1
 
-            if self._frame < self.frames_por_passo:
+            intervalo = 1 if game.fast_forward else self.frames_por_passo
+
+            if self._frame < intervalo:
                 return
 
             self._frame = 0
