@@ -7,8 +7,8 @@ class Energy:
         self.color_small = (255, 255, 0)
         self.color_large = (0, 0, 255)
 
-        self.quantity_1 = 30
-        self.quantity_2 = 30
+        self.quantity_1 = 1000
+        self.quantity_2 = 1000
         self.large_energy_pack = 10
         self.small_energy_pack = 5
 

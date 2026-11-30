@@ -365,8 +365,8 @@ class Game:
         self.energy_pos_2 = self.energy_pos.copy()
 
         # Reset energy
-        self.energy.quantity_1 = 30
-        self.energy.quantity_2 = 30
+        self.energy.quantity_1 = 1000
+        self.energy.quantity_2 = 1000
 
         # Reset robot statistics
         self.robot.visited_energy_1 = []
