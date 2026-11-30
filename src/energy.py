@@ -1,14 +1,15 @@
 import pygame
 import random
 
+# Energia com que cada robô começa a partida (1 por passo).
+# Com ~20 o robô depende dos pacotes para chegar na saída.
+ENERGIA_INICIAL = 20
+
 class Energy:
 
     def __init__(self):
-        self.color_small = (255, 255, 0)
-        self.color_large = (0, 0, 255)
-
-        self.quantity_1 = 1000
-        self.quantity_2 = 1000
+        self.quantity_1 = ENERGIA_INICIAL
+        self.quantity_2 = ENERGIA_INICIAL
         self.large_energy_pack = 10
         self.small_energy_pack = 5
 
@@ -34,22 +35,15 @@ class Energy:
 
         return energy_pos
     
-    def draw_energy(self, marginx,marginy, screen, block, eng_packs):
-        # Example: (2,2)
+    def energy_rects(self, marginx, marginy, block, eng_packs):
+        # Retângulos de colisão dos pacotes (o desenho fica no visual.py)
         energy = []
 
         for x,y,z in eng_packs:
             start_x = (block * (x - 1)) + marginx
             start_y = (block * (y - 1)) + marginy
 
-            if z == 5:
-                color = self.color_small
-            if z == 10:
-                color = self.color_large
-            eng_rect = pygame.draw.rect(
-                screen, color,
-                pygame.Rect(start_x, start_y, block, block)
-            )
+            eng_rect = pygame.Rect(start_x, start_y, block, block)
 
             energy.append((eng_rect, z))
 

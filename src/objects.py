@@ -16,15 +16,15 @@ class Objects:
             obstacle_pos.append(obstacle)
         return obstacle_pos
 
-    def draw_obstacles(self, marginx, marginy, screen, block, obstacles):
-        # Example: (2,2)
+    def obstacle_rects(self, marginx, marginy, screen, block, obstacles):
+        # Retângulos de colisão dos obstáculos nos dois labirintos (o desenho fica no visual.py)
         objects = []
 
         for x,y in obstacles:
             start_first_x = (block * (x - 1)) + marginx
             start_second_x = (block * (x - 1)) +  (screen.get_width() * 0.55)
             start_y = (block * (y - 1)) + marginy
-            obj_rect_1 = pygame.draw.rect(screen, self.red, pygame.Rect(start_first_x,start_y, block, block))
-            obj_rect_2 = pygame.draw.rect(screen, self.red, pygame.Rect(start_second_x,start_y, block, block))
+            obj_rect_1 = pygame.Rect(start_first_x,start_y, block, block)
+            obj_rect_2 = pygame.Rect(start_second_x,start_y, block, block)
             objects.extend([obj_rect_1, obj_rect_2])
         return objects

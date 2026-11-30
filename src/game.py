@@ -3,13 +3,14 @@ import pygame
 from maze import Maze
 from robot import Robot 
 from objects import Objects
-from energy import Energy
+from energy import Energy, ENERGIA_INICIAL
 from pathfinding import PathFinder
+from visual import Visual, FUNDO, ACENTO, NOME
 
 class Game:
     def __init__(self):
         self.black = (0, 0, 0)
-        self.blue = (0,0,139)
+        self.blue = FUNDO
         self.menu = True
         self.running = False
         self.game_over = False
@@ -23,9 +24,9 @@ class Game:
         self.window_width = screen_info.current_w
         self.window_height = screen_info.current_h
         self.block = self.get_block_size()
-        maze_size = self.block * 10
         self.margin_x = self.window_width * 0.05
-        self.margin_y = (self.window_height - maze_size) / 2
+        # Espaço em cima para o cabeçalho de cada robô e embaixo para a legenda
+        self.margin_y = int(self.window_height * 0.21)
         self.robot_1_finished = False
         self.robot_2_finished = False
         self.robot_1_failed = False
@@ -43,6 +44,9 @@ class Game:
 
         self.maze = Maze()
         self.robot = Robot()
+        self.robot.ajustar_tamanho(self.block)
+        self.visual = Visual(self.block)
+        self.maze.end_rects(self.block, self.margin_x, self.margin_y, self.window_width)
         self.objects = Objects()
         self.energy = Energy()
         # Initialize the pathfinder with the desired frames per step and size of the grid
@@ -71,7 +75,7 @@ class Game:
                 self.screen.fill(self.blue)
 
                 # Title
-                menu_title = self.title_font.render(f"Pathbot", True, (6, 64, 43))
+                menu_title = self.title_font.render(f"Pathbot", True, ACENTO[2])
                 title_rect = menu_title.get_rect()
                 title_rect.center = (self.window_width // 2, self.window_height // 4)
                 self.screen.blit(menu_title, title_rect)
@@ -116,7 +120,7 @@ class Game:
                 self.screen.blit(self.over_title, title_rect)
 
                 # Robot 1 results
-                robot_1_title = self.font.render("Robot 1 - BFS", True, (255, 255, 255))
+                robot_1_title = self.font.render(NOME[1], True, ACENTO[1])
                 robot_1_title_rect = robot_1_title.get_rect()
                 robot_1_title_rect.center = (self.window_width // 4, self.window_height // 3)
                 self.screen.blit(robot_1_title, robot_1_title_rect)
@@ -137,7 +141,7 @@ class Game:
 
 
                 # Robot 2 results
-                robot_2_title = self.font.render("Robot 2 - A*", True, (255, 255, 255))
+                robot_2_title = self.font.render(NOME[2], True, ACENTO[2])
                 robot_2_title_rect = robot_2_title.get_rect()
                 robot_2_title_rect.center = (self.window_width * 3 // 4, self.window_height // 3)
                 self.screen.blit(robot_2_title, robot_2_title_rect)
@@ -186,41 +190,29 @@ class Game:
 
             if self.running:
                 # Each frame redraws the background, gets robot position, redraws grid and then redraws robot
-                self.screen.fill(self.black)
-                self.maze.draw_grid(
-                    self.block,
-                    self.margin_x,
-                    self.margin_y,
-                    self.window_width,
-                    self.window_height,
-                    self.screen,
-                    self.pathfinder_1._visitados or set(),
-                    self.pathfinder_2._visitados or set()
-                )
-                self.obstacle_rect = self.objects.draw_obstacles(
+                # Retângulos de colisão (obstáculos e pacotes de energia)
+                self.obstacle_rect = self.objects.obstacle_rects(
                     self.margin_x,
                     self.margin_y,
                     self.screen,
                     self.block,
                     self.obstacles
                 )
-                self.energy_rect_1 = self.energy.draw_energy(
+                self.energy_rect_1 = self.energy.energy_rects(
                     self.margin_x,
                     self.margin_y,
-                    self.screen,
                     self.block,
                     self.energy_pos_1
                 )
 
-                self.energy_rect_2 = self.energy.draw_energy(
+                self.energy_rect_2 = self.energy.energy_rects(
                     self.window_width * 0.55,
                     self.margin_y,
-                    self.screen,
                     self.block,
                     self.energy_pos_2
                 )
                 self.handle_events()
-                self.pathfinder_1.bfs(self, 1, self.margin_x) #Execute the pathfinding algorithm to move the robot automatically
+                self.pathfinder_1.dfs(self, 1, self.margin_x) #Execute the pathfinding algorithm to move the robot automatically
                 self.pathfinder_2.a_star(self, 2, self.window_width * 0.55)
                 # Check if both robots are idle
                 current_positions = (
@@ -263,27 +255,7 @@ class Game:
                     self.block
                 )
                 
-                self.energy_text_1 = self.font.render(f"Energy: {self.energy.quantity_1}", True, (255, 255, 255))
-                self.screen.blit(self.energy_text_1, (self.margin_x, 10))
-                self.step_text_1 = self.font.render(f"Steps: {self.robot.step_count_1}", True, (255, 255, 255))
-                self.screen.blit(self.step_text_1, (self.margin_x + 200, 10))
-
-                self.energy_text_2 = self.font.render(f"Energy: {self.energy.quantity_2}", True, (255, 255, 255))
-                self.screen.blit(self.energy_text_2, (self.window_width * 0.55, 10))
-                self.step_text_2 = self.font.render(f"Steps: {self.robot.step_count_2}", True, (255, 255, 255))
-                self.screen.blit(self.step_text_2, (self.window_width * 0.55 + 200, 10))
-
-                self.wins_text_1 = self.font.render(
-                    f"Wins: {self.robot_1_wins}", True, (255, 255, 255)
-                )
-                self.screen.blit(self.wins_text_1, (self.margin_x + 350, 10))
-
-                self.wins_text_2 = self.font.render(
-                    f"Wins: {self.robot_2_wins}", True, (255, 255, 255)
-                )
-                self.screen.blit(self.wins_text_2, (self.window_width * 0.55 + 350, 10))
-
-
+                self.draw_match()
                 self.robot.draw(self.screen)
 
                 # Check if robots ran out of energy
@@ -325,6 +297,30 @@ class Game:
                     
             pygame.display.flip()
             self.clock.tick(60)
+
+    def draw_match(self):
+        # Desenha os dois tabuleiros com névoa, trilha, cabeçalhos e a legenda
+        self.screen.fill(FUNDO)
+        robos = (
+            (1, self.margin_x, self.pathfinder_1, self.energy_pos_1, self.energy.quantity_1,
+             self.robot.step_count_1, self.robot_1_wins, self.robot.robot_rect_1,
+             self.robot_1_finished, self.robot_1_failed),
+            (2, self.window_width * 0.55, self.pathfinder_2, self.energy_pos_2, self.energy.quantity_2,
+             self.robot.step_count_2, self.robot_2_wins, self.robot.robot_rect_2,
+             self.robot_2_finished, self.robot_2_failed),
+        )
+        for (robo_id, x0, pathfinder, energy_pos, energia, passos, vitorias,
+             robot_rect, chegou, sem_energia) in robos:
+            self.visual.desenhar_partida(
+                self.screen, robo_id, x0, self.margin_y, self.obstacles, pathfinder,
+                energy_pos, energia, ENERGIA_INICIAL, passos, vitorias,
+                robot_rect, chegou, sem_energia and not chegou
+            )
+
+        fim_tabuleiro = self.margin_y + self.block * 10 + self.block * 0.35
+        self.visual.desenhar_legenda(
+            self.screen, self.margin_x, int((fim_tabuleiro + self.window_height) / 2)
+        )
 
     def stop(self):
         self.running = False
@@ -374,8 +370,9 @@ class Game:
             
     def get_block_size(self):
         # Gets the maze block size, 1/10 of the window (excluding margins)
-        maze_size = min(self.window_height * 0.8, self.window_width * 0.4)
-        block = maze_size / 10
+        # Inteiro para o passo do robô (robot.speed) bater certinho com a grade
+        maze_size = min(self.window_height * 0.66, self.window_width * 0.4)
+        block = int(maze_size / 10)
         return block
     
     def reset_game(self):
@@ -386,8 +383,8 @@ class Game:
         self.energy_pos_2 = self.energy_pos.copy()
 
         # Reset energy
-        self.energy.quantity_1 = 1000
-        self.energy.quantity_2 = 1000
+        self.energy.quantity_1 = ENERGIA_INICIAL
+        self.energy.quantity_2 = ENERGIA_INICIAL
 
         # Reset robot statistics
         self.robot.visited_energy_1 = []

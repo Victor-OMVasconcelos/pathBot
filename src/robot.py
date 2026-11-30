@@ -27,6 +27,14 @@ class Robot:
         self.robot_rect_1.center = self.initial_pos_1
         self.robot_rect_2.center = self.initial_pos_2
 
+    def ajustar_tamanho(self, block):
+        # O sprite precisa caber numa célula, senão ele colide com obstáculos vizinhos
+        altura = int(block * 0.78)
+        largura = int(altura * self.robot.get_width() / self.robot.get_height())
+        self.robot = pygame.transform.scale(self.robot, (largura, altura))
+        self.robot_rect_1 = self.robot.get_rect(center=self.robot_rect_1.center)
+        self.robot_rect_2 = self.robot.get_rect(center=self.robot_rect_2.center)
+
     def draw(self, screen):
         screen.blit(self.robot, self.robot_rect_1)
         screen.blit(self.robot, self.robot_rect_2)
