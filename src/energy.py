@@ -3,7 +3,7 @@ import random
 
 # Energia com que cada robô começa a partida (1 por passo).
 # Com ~20 o robô depende dos pacotes para chegar na saída.
-ENERGIA_INICIAL = 20
+ENERGIA_INICIAL = 30
 
 class Energy:
 
