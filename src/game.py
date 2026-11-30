@@ -322,8 +322,27 @@ class Game:
     def reset_game(self):
         self.obstacles = self.objects.obstacle_generator()
         self.energy_pos = self.energy.energy_generator(self.obstacles)
-        self.energy.quantity = 30
-        self.robot.visited_energy = []
-        self.robot.step_count = 0
+
+        # Reset energy
+        self.energy.quantity_1 = 30
+        self.energy.quantity_2 = 30
+
+        # Reset robot statistics
+        self.robot.visited_energy_1 = []
+        self.robot.visited_energy_2 = []
+
+        self.robot.step_count_1 = 0
+        self.robot.step_count_2 = 0
+
+        self.robot.energy_gained_1 = 0
+        self.robot.energy_gained_2 = 0
+
+        # Reset robot positions
         self.robot.robot_rect_1.center = self.robot.initial_pos_1
         self.robot.robot_rect_2.center = self.robot.initial_pos_2
+
+        # Reset completion states
+        self.robot_1_finished = False
+        self.robot_2_finished = False
+        self.robot_1_failed = False
+        self.robot_2_failed = False
