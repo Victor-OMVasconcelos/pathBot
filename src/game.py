@@ -15,6 +15,8 @@ class Game:
         self.game_over = False
         self.celulas_visitadas = 0
         self.fast_forward = False
+        self.last_robot_positions = None
+        self.both_idle_since = None
         pygame.init()
 
         screen_info = pygame.display.Info()
@@ -332,7 +334,7 @@ class Game:
 
         self.energy_pos_1 = self.energy_pos.copy()
         self.energy_pos_2 = self.energy_pos.copy()
-        
+
         # Reset energy
         self.energy.quantity_1 = 30
         self.energy.quantity_2 = 30
