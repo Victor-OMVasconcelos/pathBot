@@ -193,7 +193,9 @@ class Game:
                     self.margin_y,
                     self.window_width,
                     self.window_height,
-                    self.screen
+                    self.screen,
+                    self.pathfinder_1._visitados or set(),
+                    self.pathfinder_2._visitados or set()
                 )
                 self.obstacle_rect = self.objects.draw_obstacles(
                     self.margin_x,
