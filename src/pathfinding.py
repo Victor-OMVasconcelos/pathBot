@@ -33,64 +33,58 @@ class PathFinder:
         self._obstaculos = None
         self._frame = 0
 
+        self._pais = None
+        self._visitados = None
+        self._alvo = None
+        self._rota_movimento = []
+        self._concluido = False
+
+        # BFS exploration state
+        self._fila = None
+
+        # A* exploration state
+        self._abertos = []
+        self._custo = {}
+
     # ------------------------------------------------------------------
     # Métodos públicos: um por algoritmo
     # ------------------------------------------------------------------
     def bfs(self, game, robot_id, marginx):
-        self._executar(game, robot_id, marginx, "bfs", self._busca_bfs)
+        self._concluido = False
+        if self._algoritmo != "bfs" or self._obstaculos is not game.obstacles:
+            self._algoritmo = "bfs"
+            self._obstaculos = game.obstacles
+
+            self._fila = deque([self.inicio])
+            self._pais = {self.inicio: None}
+            self._visitados = set()
+            self._alvo = None
+            self._rota_movimento = []
+            self._frame = 0
+            self.celulas_visitadas = 0
+
+        self._executar_bfs(game, robot_id, marginx)
 
     def dfs(self, game):
         self._executar(game, "dfs", self._busca_dfs)
 
     def a_star(self, game, robot_id, marginx):
-        self._executar(game,robot_id, marginx, "a_star", self._busca_a_star)
-
-    # ------------------------------------------------------------------
-    # Controle de movimento
-    # ------------------------------------------------------------------
-    def _executar(self, game, robot_id, marginx, nome, busca):
-        # Recalcula se trocou de algoritmo ou se o jogo foi resetado
-        # (reset_game gera uma nova lista de obstáculos)
-        if self._algoritmo != nome or self._obstaculos is not game.obstacles:
-            self._algoritmo = nome
+        if self._algoritmo != "a_star" or self._obstaculos is not game.obstacles:
+            self._algoritmo = "a_star"
             self._obstaculos = game.obstacles
-            self._caminho, self.celulas_visitadas = busca(set(game.obstacles))
+
+            self._abertos = [(self._heuristica(self.inicio), 0, self.inicio)]
+            self._pais = {self.inicio: None}
+            self._visitados = set()
+            self._custo = {self.inicio: 0}
+            self._alvo = None
+            self._rota_movimento = []
             self._frame = 0
-            if self._caminho is None:
-                print(f"[{nome}] Nenhum caminho encontrado até a saída.")
-            else:
-                print(f"[{nome}] Caminho com {len(self._caminho) - 1} passos: {self._caminho}")
+            self._concluido = False
+            self.celulas_visitadas = 0
 
-        if not self._caminho or len(self._caminho) < 2:
-            return
+        self._executar_a_star(game, robot_id, marginx)
 
-        self._frame += 1
-        if self._frame < self.frames_por_passo:
-            return
-        self._frame = 0
-
-        atual = self._celula_do_robo(game, robot_id, marginx)
-
-        if atual not in self._caminho:
-            return
-        i = self._caminho.index(atual)
-        if i + 1 >= len(self._caminho):
-            return
-        proximo = self._caminho[i + 1]
-        direcao = self.DIRECOES[(proximo[0] - atual[0], proximo[1] - atual[1])]
-
-        if robot_id == 1:
-            energy_rect = game.energy_rect_1
-        else:
-            energy_rect = game.energy_rect_2
-
-        game.robot.move(
-            game.screen,
-            game.obstacle_rect,
-            energy_rect,
-            robot_id,
-            **{direcao: True},
-        )
 
     def _celula_do_robo(self, game, robot_id, marginx):
         block = game.block
@@ -105,6 +99,40 @@ class PathFinder:
             (cy - game.margin_y) // block + 1
         )
 
+    def _heuristica(self, celula):
+        return abs(celula[0] - self.fim[0]) + abs(celula[1] - self.fim[1])
+    
+    def _rota_na_arvore(self, atual, alvo):
+        caminho_atual = []
+        caminho_alvo = []
+
+        celula = atual
+        while celula is not None:
+            caminho_atual.append(celula)
+            celula = self._pais[celula]
+
+        celula = alvo
+        while celula is not None:
+            caminho_alvo.append(celula)
+            celula = self._pais[celula]
+
+        ancestral_comum = next(
+            celula for celula in caminho_atual
+            if celula in caminho_alvo
+        )
+
+        parte_atual = caminho_atual[
+            :caminho_atual.index(ancestral_comum) + 1
+        ]
+
+        parte_alvo = caminho_alvo[
+            :caminho_alvo.index(ancestral_comum)
+        ]
+
+        rota = parte_atual + list(reversed(parte_alvo))
+
+        return rota[1:]
+
     # ------------------------------------------------------------------
     # Algoritmos (grid 1..10, obstáculos = set de (x, y))
     # ------------------------------------------------------------------
@@ -115,30 +143,80 @@ class PathFinder:
             if 1 <= nx <= self.tamanho and 1 <= ny <= self.tamanho and (nx, ny) not in obstaculos:
                 yield (nx, ny)
 
-    def _reconstruir(self, pais, fim):
-        caminho = [fim]
-        while pais[caminho[-1]] is not None:
-            caminho.append(pais[caminho[-1]])
-        return caminho[::-1]
 
-    def _busca_bfs(self, obstaculos):
-        fila = deque([self.inicio])
-        pais = {self.inicio: None}
-        visitados = set()
+    def _executar_bfs(self, game, robot_id, marginx):
 
-        while fila:
-            atual = fila.popleft()
-            visitados.add(atual)
+        if self._concluido:
+            return
 
-            if atual == self.fim:
-                return self._reconstruir(pais, atual), len(visitados)
+        atual = self._celula_do_robo(game, robot_id, marginx)
 
-            for viz in self._vizinhos(atual, obstaculos):
-                if viz not in pais:
-                    pais[viz] = atual
-                    fila.append(viz)
+        # Select the next cell to explore
+        if self._alvo is None:
 
-        return None, len(visitados)
+            if not self._fila:
+                return
+
+            self._alvo = self._fila.popleft()
+            self._rota_movimento = self._rota_na_arvore(
+                atual, self._alvo
+            )
+
+        # Move towards the selected cell
+        if self._rota_movimento:
+
+            self._frame += 1
+
+            if self._frame < self.frames_por_passo:
+                return
+
+            self._frame = 0
+
+            proximo = self._rota_movimento[0]
+
+            dx = proximo[0] - atual[0]
+            dy = proximo[1] - atual[1]
+
+            direcao = self.DIRECOES[(dx, dy)]
+
+            if robot_id == 1:
+                energy_rect = game.energy_rect_1
+            else:
+                energy_rect = game.energy_rect_2
+
+            game.robot.move(
+                game.screen,
+                game.obstacle_rect,
+                energy_rect,
+                robot_id,
+                **{direcao: True}
+            )
+
+            # Remove the cell only if the robot actually reached it
+            novo_atual = self._celula_do_robo(game, robot_id, marginx)
+
+            if novo_atual == proximo:
+                self._rota_movimento.pop(0)
+
+            return
+
+        # The robot has arrived: explore this cell
+        if self._alvo not in self._visitados:
+
+            self._visitados.add(self._alvo)
+            self.celulas_visitadas = len(self._visitados)
+
+            if self._alvo == self.fim:
+                self._concluido = True
+                return
+
+            for viz in self._vizinhos(self._alvo, set(game.obstacles)):
+
+                if viz not in self._pais:
+                    self._pais[viz] = self._alvo
+                    self._fila.append(viz)
+
+        self._alvo = None
 
     def _busca_dfs(self, obstaculos):
         pilha = [self.inicio]
@@ -158,32 +236,105 @@ class PathFinder:
                     pilha.append(viz)
         return None
 
-    def _busca_a_star(self, obstaculos):
-        def h(c):
-            return abs(c[0] - self.fim[0]) + abs(c[1] - self.fim[1])
 
-        abertos = [(h(self.inicio), 0, self.inicio)]
-        pais = {self.inicio: None}
-        custo = {self.inicio: 0}
-        visitados = set()
+    def _executar_a_star(self, game, robot_id, marginx):
 
-        while abertos:
-            _, g, atual = heapq.heappop(abertos)
+        if self._concluido:
+            return
 
-            if g > custo[atual]:
-                continue
+        atual = self._celula_do_robo(game, robot_id, marginx)
 
-            visitados.add(atual)
+        # Select the next cell to explore
+        if self._alvo is None:
 
-            if atual == self.fim:
-                return self._reconstruir(pais, atual), len(visitados)
+            while self._abertos:
+                _, g, celula = heapq.heappop(self._abertos)
 
-            for viz in self._vizinhos(atual, obstaculos):
-                novo = g + 1
+                if g > self._custo[celula]:
+                    continue
 
-                if novo < custo.get(viz, float("inf")):
-                    custo[viz] = novo
-                    pais[viz] = atual
-                    heapq.heappush(abertos, (novo + h(viz), novo, viz))
+                if celula in self._visitados:
+                    continue
 
-        return None, len(visitados)
+                self._alvo = celula
+                break
+
+            if self._alvo is None:
+                return
+
+            self._rota_movimento = self._rota_na_arvore(
+                atual, self._alvo
+            )
+
+        # Move towards the selected cell
+        if self._rota_movimento:
+
+            self._frame += 1
+
+            if self._frame < self.frames_por_passo:
+                return
+
+            self._frame = 0
+
+            proximo = self._rota_movimento[0]
+
+            dx = proximo[0] - atual[0]
+            dy = proximo[1] - atual[1]
+
+            direcao = self.DIRECOES[(dx, dy)]
+
+            if robot_id == 1:
+                energy_rect = game.energy_rect_1
+            else:
+                energy_rect = game.energy_rect_2
+
+            game.robot.move(
+                game.screen,
+                game.obstacle_rect,
+                energy_rect,
+                robot_id,
+                **{direcao: True}
+            )
+
+            novo_atual = self._celula_do_robo(
+                game, robot_id, marginx
+            )
+
+            if novo_atual == proximo:
+                self._rota_movimento.pop(0)
+
+            return
+
+        # The robot has arrived: explore this cell
+        if self._alvo not in self._visitados:
+
+            self._visitados.add(self._alvo)
+            self.celulas_visitadas = len(self._visitados)
+
+            if self._alvo == self.fim:
+                print(
+                    f"[A*] Exit found! Cells explored: "
+                    f"{self.celulas_visitadas}"
+                )
+                self._concluido = True
+                return
+
+            for viz in self._vizinhos(
+                self._alvo, set(game.obstacles)
+            ):
+
+                if viz in self._visitados:
+                    continue
+
+                novo = self._custo[self._alvo] + 1
+
+                if novo < self._custo.get(viz, float("inf")):
+                    self._custo[viz] = novo
+                    self._pais[viz] = self._alvo
+
+                    heapq.heappush(
+                        self._abertos,
+                        (novo + self._heuristica(viz), novo, viz)
+                    )
+
+        self._alvo = None

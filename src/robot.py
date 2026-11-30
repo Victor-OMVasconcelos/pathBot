@@ -107,7 +107,7 @@ class Robot:
 
     def get_initial_positions(self,block,marginx,marginy,screen):
         # Gets the initial center positions
-        self.speed = block
+        self.speed = round(block)
         initial_center_x_1 = marginx + (block // 2)
         initial_center_y_1 = marginy + (block // 2)
         initial_center_x_2 = (screen.get_width() * 0.55) + (block // 2)

@@ -273,6 +273,13 @@ class Game:
                     )
                     self.running = False
                     self.game_over = True
+
+                if self.robot_1_finished and self.robot_2_failed or self.robot_1_failed and self.robot_2_finished:
+                    self.over_title = self.title_font.render(
+                        "Jogo encerrado!", True, (144, 238, 144)
+                    )
+                    self.running = False
+                    self.game_over = True
                     
             pygame.display.flip()
             self.clock.tick(60)
