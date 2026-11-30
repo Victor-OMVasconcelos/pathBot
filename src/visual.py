@@ -14,8 +14,11 @@ AMARELO = (250, 204, 21)
 AZUL = (96, 165, 250)
 
 ACENTO = {1: (251, 146, 60), 2: (45, 212, 191)}
-NOME = {1: "Robô 1 · DFS", 2: "Robô 2 · A*"}
-DESCRICAO = {1: "explora e volta nos becos", 2: "planeja e replaneja"}
+NOME = {1: "Robô 1 · BFS", 2: "Robô 2 · A*"}
+DESCRICAO = {
+    1: "busca em largura, replaneja ao ver obstáculo",
+    2: "busca guiada pela distância, replaneja ao ver obstáculo",
+}
 
 DIRECOES = ((1, 0), (0, 1), (-1, 0), (0, -1))
 
@@ -57,8 +60,17 @@ class Visual:
                         chegou, sem_energia)
         self._tabuleiro(screen, x0, y0, obstaculos, pathfinder, acento)
         self._pacotes(screen, x0, y0, energy_pos)
-        self._trilha(screen, x0, y0, pathfinder.trilha, acento)
+        self._trilha(screen, x0, y0, pathfinder.trilha, acento, robot_rect.center)
         self._brilho(screen, robot_rect.center, acento)
+
+    def desenhar_empates(self, screen, centro_x, y0, empates):
+        b = self.block
+        vs = self.fonte_titulo.render("VS", True, TEXTO_2)
+        screen.blit(vs, vs.get_rect(center=(centro_x, y0 - int(b * 2.0))))
+        numero = self.fonte_titulo.render(str(empates), True, TEXTO)
+        screen.blit(numero, numero.get_rect(midtop=(centro_x, y0 - int(b * 1.4))))
+        rotulo = self.fonte_pequena.render("EMPATES", True, TEXTO_2)
+        screen.blit(rotulo, rotulo.get_rect(midtop=(centro_x, y0 - int(b * 0.82))))
 
     def desenhar_legenda(self, screen, x, y):
         itens = [
@@ -166,9 +178,12 @@ class Visual:
             texto = self.fonte_celula.render(f"+{valor}", True, (20, 20, 30))
             screen.blit(texto, texto.get_rect(center=(centro[0], centro[1] + 1)))
 
-    def _trilha(self, screen, x0, y0, trilha, acento):
+    def _trilha(self, screen, x0, y0, trilha, acento, centro_robo):
         b = self.block
         pontos = [(x0 + (x - 0.5) * b, y0 + (y - 0.5) * b) for x, y in trilha]
+        # A trilha termina onde o robô está agora (ele anda depois de registrar a célula)
+        if pontos and pontos[-1] != centro_robo:
+            pontos.append(centro_robo)
         if len(pontos) > 1:
             pygame.draw.lines(screen, acento, False, pontos, max(3, b // 13))
         for ponto in pontos[:-1]:

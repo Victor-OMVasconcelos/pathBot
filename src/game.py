@@ -33,6 +33,7 @@ class Game:
         self.robot_2_failed = False
         self.robot_1_wins = 0
         self.robot_2_wins = 0
+        self.draws = 0
         self.screen = pygame.display.set_mode((self.window_width, self.window_height))
         self.title_font = pygame.font.Font(None,72)
         self.font = pygame.font.Font(None, 36)
@@ -212,7 +213,7 @@ class Game:
                     self.energy_pos_2
                 )
                 self.handle_events()
-                self.pathfinder_1.dfs(self, 1, self.margin_x) #Execute the pathfinding algorithm to move the robot automatically
+                self.pathfinder_1.bfs(self, 1, self.margin_x) #Execute the pathfinding algorithm to move the robot automatically
                 self.pathfinder_2.a_star(self, 2, self.window_width * 0.55)
                 # Check if both robots are idle
                 current_positions = (
@@ -266,17 +267,24 @@ class Game:
                     self.robot_2_failed = True
 
                 # Check if robots reached the exits
-                if (self.robot.robot_rect_1.colliderect(self.maze.end_rect_1)
-                     and not self.robot_1_finished):
-                    self.robot_1_finished = True
-                    if not self.robot_2_finished:
-                        self.robot_1_wins += 1
+                chegou_1 = (self.robot.robot_rect_1.colliderect(self.maze.end_rect_1)
+                            and not self.robot_1_finished)
+                chegou_2 = (self.robot.robot_rect_2.colliderect(self.maze.end_rect_2)
+                            and not self.robot_2_finished)
 
-                if (self.robot.robot_rect_2.colliderect(self.maze.end_rect_2)
-                     and not self.robot_2_finished):
+                # Vence quem chega primeiro; chegar no mesmo frame é empate (ninguém pontua)
+                if chegou_1 and not chegou_2 and not self.robot_2_finished:
+                    self.robot_1_wins += 1
+                if chegou_2 and not chegou_1 and not self.robot_1_finished:
+                    self.robot_2_wins += 1
+
+                if chegou_1 and chegou_2:
+                    self.draws += 1
+
+                if chegou_1:
+                    self.robot_1_finished = True
+                if chegou_2:
                     self.robot_2_finished = True
-                    if not self.robot_1_finished:
-                        self.robot_2_wins += 1
     
 
                 # Check if both robots have finished or failed
@@ -316,6 +324,13 @@ class Game:
                 energy_pos, energia, ENERGIA_INICIAL, passos, vitorias,
                 robot_rect, chegou, sem_energia and not chegou
             )
+
+        # Empates no espaço entre os dois tabuleiros
+        fim_cartao_1 = self.margin_x + self.block * 10.35
+        inicio_cartao_2 = self.window_width * 0.55 - self.block * 0.35
+        self.visual.desenhar_empates(
+            self.screen, (fim_cartao_1 + inicio_cartao_2) / 2, self.margin_y, self.draws
+        )
 
         fim_tabuleiro = self.margin_y + self.block * 10 + self.block * 0.35
         self.visual.desenhar_legenda(
