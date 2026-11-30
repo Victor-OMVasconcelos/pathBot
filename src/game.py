@@ -30,6 +30,8 @@ class Game:
         self.robot_2_finished = False
         self.robot_1_failed = False
         self.robot_2_failed = False
+        self.robot_1_wins = 0
+        self.robot_2_wins = 0
         self.screen = pygame.display.set_mode((self.window_width, self.window_height))
         self.title_font = pygame.font.Font(None,72)
         self.font = pygame.font.Font(None, 36)
@@ -269,6 +271,16 @@ class Game:
                 self.step_text_2 = self.font.render(f"Steps: {self.robot.step_count_2}", True, (255, 255, 255))
                 self.screen.blit(self.step_text_2, (self.window_width * 0.55 + 200, 10))
 
+                self.wins_text_1 = self.font.render(
+                    f"Wins: {self.robot_1_wins}", True, (255, 255, 255)
+                )
+                self.screen.blit(self.wins_text_1, (self.margin_x + 350, 10))
+
+                self.wins_text_2 = self.font.render(
+                    f"Wins: {self.robot_2_wins}", True, (255, 255, 255)
+                )
+                self.screen.blit(self.wins_text_2, (self.window_width * 0.55 + 350, 10))
+
 
                 self.robot.draw(self.screen)
 
@@ -280,11 +292,18 @@ class Game:
                     self.robot_2_failed = True
 
                 # Check if robots reached the exits
-                if self.robot.robot_rect_1.colliderect(self.maze.end_rect_1):
+                if (self.robot.robot_rect_1.colliderect(self.maze.end_rect_1)
+                     and not self.robot_1_finished):
                     self.robot_1_finished = True
+                    if not self.robot_2_finished:
+                        self.robot_1_wins += 1
 
-                if self.robot.robot_rect_2.colliderect(self.maze.end_rect_2):
+                if (self.robot.robot_rect_2.colliderect(self.maze.end_rect_2)
+                     and not self.robot_2_finished):
                     self.robot_2_finished = True
+                    if not self.robot_1_finished:
+                        self.robot_2_wins += 1
+    
 
                 # Check if both robots have finished or failed
                 if (self.robot_1_finished or self.robot_1_failed) and \

@@ -24,6 +24,8 @@ class PathFinder:
     }
 
     def __init__(self, frames_por_passo=15, tamanho=10):
+        self._celulas_livres_conhecidas = set()
+        self._obstaculos_conhecidos = set()
         self.frames_por_passo = frames_por_passo
         self.tamanho = tamanho
         self.inicio = (1, 1)
@@ -50,6 +52,8 @@ class PathFinder:
     # Métodos públicos: um por algoritmo
     # ------------------------------------------------------------------
     def bfs(self, game, robot_id, marginx):
+        self._obstaculos_conhecidos = set()
+        self._celulas_livres_conhecidas = set()
         self._concluido = False
         if self._algoritmo != "bfs" or self._obstaculos is not game.obstacles:
             self._algoritmo = "bfs"
@@ -69,6 +73,8 @@ class PathFinder:
         self._executar(game, "dfs", self._busca_dfs)
 
     def a_star(self, game, robot_id, marginx):
+        self._obstaculos_conhecidos = set()
+        self._celulas_livres_conhecidas = set()
         if self._algoritmo != "a_star" or self._obstaculos is not game.obstacles:
             self._algoritmo = "a_star"
             self._obstaculos = game.obstacles
@@ -138,10 +144,31 @@ class PathFinder:
     # ------------------------------------------------------------------
     def _vizinhos(self, celula, obstaculos):
         x, y = celula
+
         for dx, dy in self.DIRECOES:
             nx, ny = x + dx, y + dy
-            if 1 <= nx <= self.tamanho and 1 <= ny <= self.tamanho and (nx, ny) not in obstaculos:
-                yield (nx, ny)
+            vizinho = (nx, ny)
+
+            if vizinho in self._celulas_livres_conhecidas:
+                yield vizinho
+
+    def _detectar_vizinhos(self, game, celula):
+        x, y = celula
+
+        for dx, dy in self.DIRECOES:
+            vizinho = (x + dx, y + dy)
+
+            if not (1 <= vizinho[0] <= self.tamanho and
+                    1 <= vizinho[1] <= self.tamanho):
+                continue
+
+            if vizinho in self._obstaculos_conhecidos:
+                continue
+
+            if vizinho in game.obstacles:
+                self._obstaculos_conhecidos.add(vizinho)
+            else:
+                self._celulas_livres_conhecidas.add(vizinho)
 
 
     def _executar_bfs(self, game, robot_id, marginx):
@@ -205,6 +232,7 @@ class PathFinder:
 
         # The robot has arrived: explore this cell
         if self._alvo not in self._visitados:
+            self._detectar_vizinhos(game, self._alvo)
 
             self._visitados.add(self._alvo)
             self.celulas_visitadas = len(self._visitados)
@@ -213,7 +241,7 @@ class PathFinder:
                 self._concluido = True
                 return
 
-            for viz in self._vizinhos(self._alvo, set(game.obstacles)):
+            for viz in self._vizinhos(self._alvo, self._obstaculos_conhecidos):
 
                 if viz not in self._pais:
                     self._pais[viz] = self._alvo
@@ -313,6 +341,7 @@ class PathFinder:
 
         # The robot has arrived: explore this cell
         if self._alvo not in self._visitados:
+            self._detectar_vizinhos(game, self._alvo)
 
             self._visitados.add(self._alvo)
             self.celulas_visitadas = len(self._visitados)
@@ -326,7 +355,7 @@ class PathFinder:
                 return
 
             for viz in self._vizinhos(
-                self._alvo, set(game.obstacles)
+                self._alvo, self._obstaculos_conhecidos
             ):
 
                 if viz in self._visitados:

@@ -6,7 +6,7 @@ class Objects:
         self.red = (255, 0, 0)
 
     def obstacle_generator(self):
-        num_obstacles = random.randint(10,25)
+        num_obstacles = random.randint(30,40)
         obstacle_pos = []
         invalid_pos = [(1,1),(10,10)]
         for _ in range(1,num_obstacles + 1):
