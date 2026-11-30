@@ -145,7 +145,8 @@ class PathFinder:
 
 
     def _executar_bfs(self, game, robot_id, marginx):
-
+        if game.robot_1_failed or game.robot_1_finished:
+            return
         if self._concluido:
             return
 
@@ -240,7 +241,8 @@ class PathFinder:
 
 
     def _executar_a_star(self, game, robot_id, marginx):
-
+        if game.robot_2_failed or game.robot_2_finished:
+            return
         if self._concluido:
             return
 

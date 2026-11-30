@@ -217,7 +217,28 @@ class Game:
                 )
                 self.handle_events()
                 self.pathfinder_1.bfs(self, 1, self.margin_x) #Execute the pathfinding algorithm to move the robot automatically
-                self.pathfinder_2.a_star(self, 2, self.window_width * 0.55) 
+                self.pathfinder_2.a_star(self, 2, self.window_width * 0.55)
+                # Check if both robots are idle
+                current_positions = (
+                    self.robot.robot_rect_1.center,
+                    self.robot.robot_rect_2.center
+                )
+
+                if current_positions == self.last_robot_positions:
+
+                    if self.both_idle_since is None:
+                        self.both_idle_since = pygame.time.get_ticks()
+
+                    else:
+                        timeout = 500 if self.fast_forward else 2000
+
+                        if pygame.time.get_ticks() - self.both_idle_since >= timeout:
+                            self.reset_game()
+
+                else:
+                    self.last_robot_positions = current_positions
+                    self.both_idle_since = None
+
                 self.energy.quantity_1 += self.robot.energy_gained_1
                 self.energy.quantity_2 += self.robot.energy_gained_2
                 self.robot.energy_gained_1 = 0
@@ -272,6 +293,14 @@ class Game:
                     if self.fast_forward:
                         self.reset_game()
                         self.running = True
+                        self.game_over = False
+
+                    else:
+                        self.over_title = self.title_font.render(
+                            "Jogo encerrado!", True, (144, 238, 144)
+                        )
+                        self.running = False
+                        self.game_over = True
                     
             pygame.display.flip()
             self.clock.tick(60)
@@ -358,3 +387,6 @@ class Game:
         self.robot_2_finished = False
         self.robot_1_failed = False
         self.robot_2_failed = False
+
+        self.last_robot_positions = None
+        self.both_idle_since = None
